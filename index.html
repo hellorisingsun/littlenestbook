@@ -461,9 +461,17 @@
           <h2 class="text-base sm:text-lg font-extrabold text-amber-800">
             🩺 <span data-i18n="handoverTitle">シッター引き継ぎシート＆小児科受診サマリー</span>
           </h2>
-          <button type="button" onclick="window.print()" class="no-print rounded-full px-4 py-2 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow">
-            🖨️ <span data-i18n="printSheetBtn">印刷 / PDF保存</span>
-          </button>
+          <div class="no-print flex flex-wrap gap-1.5">
+            <button type="button" onclick="printCareHandoverSheet()" class="rounded-full px-3.5 py-2 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow">
+              🖨️ <span data-i18n="printSheetBtn">印刷 / PDF保存</span>
+            </button>
+            <button type="button" onclick="downloadHandoverHtml()" class="rounded-full px-3.5 py-2 text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300">
+              📄 <span data-i18n="saveSheetHtmlBtn">シート保存</span>
+            </button>
+            <button type="button" onclick="copyHandoverText()" class="rounded-full px-3.5 py-2 text-xs font-bold bg-white hover:bg-amber-50 text-amber-900 border border-amber-300">
+              📋 <span data-i18n="copySheetBtn">LINE用にコピー</span>
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
@@ -651,19 +659,20 @@
 
   <script>
     // =========================================================================
-    // 1. STATE & STORAGE MANAGEMENT
+    // 1. CORE STATE, STORAGE & AUTO-SAVE
     // =========================================================================
-    const APP_STORAGE_KEY = 'little_nest_book_data_v2';
+    const LNB_STATE_STORAGE = 'little_nest_book_state_v2';
     const LNB_KEY_STORAGE = 'lnb_payhip_license_v1';
 
     let appState = {
       lang: 'ja',
-      units: 'metric', // 'metric' | 'imperial'
+      units: 'metric', // 'metric' (cm/kg/ml) or 'imperial' (in/lbs/oz)
+      activeTab: 'daily',
       activeChildId: 'child_1',
       children: [
         {
           id: 'child_1',
-          label: 'Baby 1 👶',
+          label: 'Baby 1',
           birth: {
             name: '',
             gender: 'girl',
@@ -678,155 +687,34 @@
           careLogs: [],
           pregnancyLogs: [],
           growthLogs: [],
-          diaryEntries: [],
-          sitter: {
-            emergency: '',
-            routine: ''
-          }
+          sitter: { emergency: '', routine: '' },
+          diaryEntries: []
         }
       ]
     };
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(APP_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.children) && parsed.children.length > 0) {
-            appState = Object.assign(appState, parsed);
-          }
-        }
-      } catch (e) {
-        console.warn('Could not load saved state:', e);
-      }
-    }
-
     function saveState() {
       try {
-        localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(appState));
+        localStorage.setItem(LNB_STATE_STORAGE, JSON.stringify(appState));
       } catch (e) {
-        showToast('⚠️ 端末の保存容量がいっぱいです。不要な写真を減らすかJSON保存してください。');
+        console.warn('Storage save warning:', e);
       }
     }
 
-    // Auto-save whenever user switches tabs, backgrounds the app, or closes the browser
-    function autoSaveOnExit() {
+    function loadState() {
       try {
-        // Also persist any in-progress sitter emergency/routine notes before closing
-        const emEl = document.getElementById('sitter-emergency');
-        const rtEl = document.getElementById('sitter-routine');
-        if (emEl && rtEl && appState && Array.isArray(appState.children)) {
-          const child = getActiveChild();
-          if (child) {
-            child.sitter = {
-              emergency: emEl.value,
-              routine: rtEl.value
-            };
+        const raw = localStorage.getItem(LNB_STATE_STORAGE);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.children) && parsed.children.length > 0) {
+          appState = Object.assign({}, appState, parsed);
+          if (!appState.children.some(c => c.id === appState.activeChildId)) {
+            appState.activeChildId = appState.children[0].id;
           }
         }
-        localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {}
-    }
-    window.addEventListener('beforeunload', autoSaveOnExit);
-    window.addEventListener('pagehide', autoSaveOnExit);
-    document.addEventListener('visibilitychange', function() {
-      if (document.visibilityState === 'hidden') {
-        autoSaveOnExit();
+      } catch (e) {
+        console.warn('Storage load warning:', e);
       }
-    });
-
-    // =========================================================================
-    // UNIVERSAL HISTORY DETAIL MODAL (OPENS FULL PHOTO & TEXT FOR ANY RECORD)
-    // =========================================================================
-    function openRecordDetail(category, id) {
-      const child = getActiveChild();
-      let badge = '';
-      let title = '';
-      let dateText = '';
-      let photo = '';
-      let rows = [];
-
-      if (category === 'care') {
-        const item = child.careLogs.find(x => x.id === id);
-        if (!item) return;
-        badge = '🍼 Daily Care / 毎日のケア記録';
-        title = item.type;
-        dateText = (item.time || '').replace('T', ' ');
-        photo = item.photo || '';
-        if (item.amount) rows.push({ label: '量・時間 / Volume & Duration', val: item.amount });
-        if (item.stool) rows.push({ label: '体調・うんちチェック / Stool & Check', val: item.stool });
-        rows.push({ label: 'メモ / Notes', val: item.note || '（メモなし / No notes）' });
-      } else if (category === 'pregnancy') {
-        const item = child.pregnancyLogs.find(x => x.id === id);
-        if (!item) return;
-        badge = '🤰 Pregnancy Log / 妊娠期の記録';
-        title = item.classTitle || item.week;
-        dateText = item.week;
-        photo = item.photo || '';
-        if (item.weight) rows.push({ label: "ママの体重 / Mom's Weight", val: item.weight });
-        if (item.classTitle) rows.push({ label: '健診・両親学級 / Checkup or Class', val: item.classTitle });
-        rows.push({ label: 'アドバイス・メモ / Notes', val: item.note || '（メモなし / No notes）' });
-      } else if (category === 'growth') {
-        const item = child.growthLogs.find(x => x.id === id);
-        if (!item) return;
-        badge = '🦒 Growth, Milestone & Medical / 成長・医療記録';
-        title = item.type;
-        dateText = item.date;
-        rows.push({ label: '記録内容・数値・反応 / Details', val: item.detail });
-      } else if (category === 'diary') {
-        const item = child.diaryEntries.find(x => x.id === id);
-        if (!item) return;
-        badge = '📖 Keepsake Memory / 思い出日記';
-        title = item.heading;
-        dateText = item.date;
-        photo = item.photo || '';
-        rows.push({ label: 'メッセージ・思い出 / Memory Note', val: item.body });
-      } else if (category === 'birth') {
-        const b = child.birth || {};
-        badge = '🕊️ Birth & Name Story / 誕生・名前の由来';
-        title = b.name || child.label;
-        dateText = (b.datetime || '').replace('T', ' ');
-        photo = b.photo || '';
-        if (b.gender) {
-          const gLabel = b.gender === 'boy' ? '👦 男の子 / Boy' : (b.gender === 'girl' ? '👧 女の子 / Girl' : '🧸 未定・ひみつ / Surprise');
-          rows.push({ label: '性別 / Gender', val: gLabel });
-        }
-        if (b.weight || b.height) rows.push({ label: '出生体重・身長 / Birth Size', val: `${b.weight || '--'} / ${b.height || '--'}` });
-        if (b.blood) rows.push({ label: '血液型 / Blood Type', val: b.blood });
-        if (b.weather) rows.push({ label: '天気・産院 / Weather & Hospital', val: b.weather });
-        rows.push({ label: '名前の由来・出産ストーリー / Story', val: b.story || '（メモなし / No notes）' });
-      }
-
-      document.getElementById('detail-modal-badge').textContent = badge;
-      document.getElementById('detail-modal-title').textContent = title;
-      document.getElementById('detail-modal-date').textContent = dateText;
-
-      const photoWrap = document.getElementById('detail-modal-photo-wrap');
-      const photoImg = document.getElementById('detail-modal-photo');
-      if (photo) {
-        photoImg.src = photo;
-        photoWrap.classList.remove('hidden');
-      } else {
-        photoImg.src = '';
-        photoWrap.classList.add('hidden');
-      }
-
-      document.getElementById('detail-modal-body').innerHTML = rows.map(r => `
-        <div>
-          <div class="theme-heading text-xs font-extrabold mb-0.5">${escapeHtml(r.label)}</div>
-          <div class="whitespace-pre-line text-sm text-gray-800">${escapeHtml(r.val)}</div>
-        </div>
-      `).join('');
-
-      const modal = document.getElementById('record-detail-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeRecordDetailModal() {
-      const modal = document.getElementById('record-detail-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
     }
 
     function getActiveChild() {
@@ -835,17 +723,32 @@
         child = appState.children[0];
         appState.activeChildId = child.id;
       }
+      if (!child.birth) child.birth = { gender: 'girl' };
+      if (!Array.isArray(child.careLogs)) child.careLogs = [];
+      if (!Array.isArray(child.pregnancyLogs)) child.pregnancyLogs = [];
+      if (!Array.isArray(child.growthLogs)) child.growthLogs = [];
+      if (!child.sitter) child.sitter = { emergency: '', routine: '' };
+      if (!Array.isArray(child.diaryEntries)) child.diaryEntries = [];
       return child;
     }
 
-    function applyGenderTheme(genderVal) {
-      const g = genderVal || ((getActiveChild().birth && getActiveChild().birth.gender) || 'girl');
+    // Auto-save when closing tab or switching apps
+    window.addEventListener('beforeunload', saveState);
+    window.addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveState();
+    });
+
+    // =========================================================================
+    // 2. CHILD MANAGEMENT & GENDER THEME (PINK / BLUE / PASTEL YELLOW)
+    // =========================================================================
+    function applyGenderTheme(gender) {
       document.body.classList.remove('theme-boy', 'theme-neutral');
       const heartEl = document.getElementById('header-theme-heart');
-      if (g === 'boy') {
+      if (gender === 'boy') {
         document.body.classList.add('theme-boy');
         if (heartEl) heartEl.textContent = '🩵';
-      } else if (g === 'neutral') {
+      } else if (gender === 'neutral') {
         document.body.classList.add('theme-neutral');
         if (heartEl) heartEl.textContent = '💛';
       } else {
@@ -853,248 +756,82 @@
       }
     }
 
-    function previewGenderTheme(genderVal) {
+    function previewGenderTheme(gender) {
       const child = getActiveChild();
-      if (!child.birth) child.birth = {};
-      child.birth.gender = genderVal;
+      child.birth.gender = gender;
       saveState();
-      applyGenderTheme(genderVal);
-      renderChildSelector();
+      applyGenderTheme(gender);
     }
 
-    function showToast(msg) {
-      const el = document.getElementById('lnb-toast');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
-    }
+    function renderChildSelector() {
+      const sel = document.getElementById('child-selector');
+      if (!sel) return;
+      sel.innerHTML = appState.children.map((c, idx) => {
+        const displayName = (c.birth && c.birth.name) ? c.birth.name : (c.label || `Baby ${idx + 1}`);
+        const g = (c.birth && c.birth.gender) || 'girl';
+        const icon = g === 'boy' ? '👦' : (g === 'neutral' ? '🧸' : '👧');
+        return `<option value="${c.id}" ${c.id === appState.activeChildId ? 'selected' : ''}>${icon} ${escapeHtml(displayName)}</option>`;
+      }).join('');
 
-    // =========================================================================
-    // 2. BILINGUAL (JA / EN) & UNIT TOGGLES
-    // =========================================================================
-    const I18N = {
-      ja: {
-        badge: '100% オフライン＆プライベート · 日米デジタル母子手帳',
-        subtitle: '妊娠期から毎日の育児・小児科・思い出冊子までこれひとつ ✨',
-        saveBtn: '保存',
-        lastFeedLabel: '前回授乳:',
-        lastSleepLabel: '前回睡眠:',
-        backupRestoreLink: 'バックアップ / 機種変更',
-        tabDaily: '毎日の育児・タイマー',
-        tabPregnancy: '妊娠期の記録',
-        tabBirth: '誕生・名前の由来',
-        tabGrowth: '成長・離乳食・予防接種',
-        tabCare: 'シッター＆小児科レポート',
-        tabBooklet: '思い出日記＆PDF冊子',
-        liveTimerTitle: 'ワンタップ授乳・お昼寝タイマー',
-        startBtn: '開始',
-        pauseBtn: '一時停止',
-        logTimerBtn: 'タイマーを記録',
-        quickCareTitle: '毎日のケア記録（授乳・ミルク・搾乳・おむつ・睡眠）',
-        careTypeLabel: 'カテゴリー',
-        careTimeLabel: '日時',
-        stoolCheckLabel: 'うんちの色・体調サイン (任意)',
-        careNoteLabel: 'メモ 💕',
-        carePhotoLabel: '写真を追加 (任意 📸)',
-        addCareBtn: 'ケア記録を追加する 💖',
-        recentLogsTitle: '最近のケア履歴',
-        pregTitle: '妊娠期の記録・エコー写真・両親学級メモ',
-        pregWeekLabel: '妊娠週数・日付',
-        classTitleLabel: '健診・両親学級タイトル',
-        pregPhotoLabel: 'エコー・マタニティ写真',
-        classNoteLabel: '先生からのアドバイス・メモ 💕',
-        addPregBtn: '妊娠記録を保存する 🌸',
-        birthTitle: '誕生の記録・名前の由来・星座＆干支',
-        babyNameLabel: '赤ちゃんのお名前',
-        babyGenderLabel: '性別 (アプリ全体カラー連動)',
-        birthDateLabel: '生年月日・出生時刻',
-        birthWeatherLabel: '誕生日の天気・産院',
-        bloodZodiacLabel: '血液型 (Rh含む)・星座・干支 (自動計算)',
-        birthPhotoLabel: '誕生・命名書の写真 (任意 📸)',
-        birthPhotoSavedTitle: '📸 誕生メモリアル写真（保存済み）',
-        tapFullPhotoHint: '🔍 タップして写真全体を見る',
-        nameOriginLabel: '名前の由来・出産ストーリー 🎀',
-        saveBirthBtn: '誕生プロフィールを保存する 🎀',
-        growthTitle: '発育測定・はじめて記念日・離乳食＆アレルゲン・予防接種',
-        growthCategoryLabel: '種類',
-        growthDateLabel: '日付',
-        growthDetailLabel: '内容・数値・反応メモ',
-        addGrowthBtn: '記録を追加する ✨',
-        handoverTitle: 'シッター引き継ぎシート＆小児科受診サマリー',
-        printSheetBtn: '印刷 / PDF保存',
-        emergencyContactLabel: '緊急連絡先・かかりつけ小児科',
-        sitterRoutineLabel: 'アレルギー・普段のルーティン注意点',
-        diaryTitle: '育児日記・思い出フォトブック作成',
-        printBookletBtn: '思い出冊子をPDF保存 / 印刷',
-        diaryDateLabel: '日付',
-        diaryPhotoLabel: '思い出写真 📸',
-        diaryTitleInputLabel: 'タイトル',
-        diaryTextLabel: 'メッセージ・日記',
-        addDiaryBtn: '思い出ページを追加する 💌'
-      },
-      en: {
-        badge: '100% Offline & Private · Bilingual Digital Baby Book',
-        subtitle: 'From pregnancy & daily feeds to pediatrician notes & keepsake books ✨',
-        saveBtn: 'Save',
-        lastFeedLabel: 'Last Feed:',
-        lastSleepLabel: 'Last Sleep:',
-        backupRestoreLink: 'Backup / Device Transfer',
-        tabDaily: 'Daily Care & Timer',
-        tabPregnancy: 'Pregnancy Log',
-        tabBirth: 'Birth & Name Story',
-        tabGrowth: 'Growth, Solids & Vaccines',
-        tabCare: 'Sitter & Doctor Report',
-        tabBooklet: 'Diary & Keepsake PDF',
-        liveTimerTitle: 'One-Tap Nursing & Nap Timer',
-        startBtn: 'Start',
-        pauseBtn: 'Pause',
-        logTimerBtn: 'Save Timer Log',
-        quickCareTitle: 'Daily Care Log (Nursing, Bottle, Pumping, Diaper & Sleep)',
-        careTypeLabel: 'Category',
-        careTimeLabel: 'Date & Time',
-        stoolCheckLabel: 'Stool Color & Symptom Check (Optional)',
-        careNoteLabel: 'Notes 💕',
-        carePhotoLabel: 'Add Photo (Optional 📸)',
-        addCareBtn: 'Add Care Record 💖',
-        recentLogsTitle: 'Recent Care Timeline',
-        pregTitle: 'Pregnancy Journey, Ultrasound Photos & Prenatal Class Notes',
-        pregWeekLabel: 'Pregnancy Week & Date',
-        classTitleLabel: 'Checkup or Prenatal Class Name',
-        pregPhotoLabel: 'Bump or Ultrasound Photo',
-        classNoteLabel: 'Notes from Class / Doctor 💕',
-        addPregBtn: 'Save Pregnancy Log 🌸',
-        birthTitle: 'Birth Story, Name Origin, Zodiac & Horoscope',
-        babyNameLabel: "Baby's Name",
-        babyGenderLabel: 'Gender (Sets App Color Theme)',
-        birthDateLabel: 'Birth Date & Time',
-        birthWeatherLabel: 'Birth Weather & Hospital',
-        bloodZodiacLabel: 'Blood Type (with Rh), Zodiac & Chinese Zodiac',
-        birthPhotoLabel: 'Birth or Name Keepsake Photo (Optional 📸)',
-        birthPhotoSavedTitle: '📸 Birth Keepsake Photo (Saved)',
-        tapFullPhotoHint: '🔍 Tap to view full photo',
-        nameOriginLabel: 'Name Meaning & Birth Story 🎀',
-        saveBirthBtn: 'Save Birth Profile 🎀',
-        growthTitle: 'Growth Checks, Milestones, First Foods & Vaccinations',
-        growthCategoryLabel: 'Entry Type',
-        growthDateLabel: 'Date',
-        growthDetailLabel: 'Measurements, Foods, Reactions or Notes',
-        addGrowthBtn: 'Save Entry ✨',
-        handoverTitle: 'Babysitter Handover Sheet & Pediatrician Visit Summary',
-        printSheetBtn: 'Print / Save PDF',
-        emergencyContactLabel: 'Emergency Contacts & Pediatrician Info',
-        sitterRoutineLabel: 'Allergies & Daily Routine Instructions',
-        diaryTitle: 'Parenting Diary & Keepsake Photo Booklet',
-        printBookletBtn: 'Print / Save Booklet PDF',
-        diaryDateLabel: 'Date',
-        diaryPhotoLabel: 'Memory Photo 📸',
-        diaryTitleInputLabel: 'Memory Title',
-        diaryTextLabel: 'Journal Entry / Message',
-        addDiaryBtn: 'Add to Keepsake Book 💌'
+      const delBtn = document.getElementById('delete-child-btn');
+      if (delBtn) {
+        if (appState.children.length > 1) {
+          delBtn.classList.remove('hidden');
+        } else {
+          delBtn.classList.add('hidden');
+        }
       }
-    };
+    }
 
-    function applyLanguageAndUnits() {
-      const dict = I18N[appState.lang] || I18N.ja;
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[key]) el.textContent = dict[key];
+    function switchChild(childId) {
+      appState.activeChildId = childId;
+      saveState();
+      renderAll();
+    }
+
+    function promptAddChild() {
+      const nextNum = appState.children.length + 1;
+      const newId = 'child_' + Date.now();
+      appState.children.push({
+        id: newId,
+        label: `Baby ${nextNum}`,
+        birth: {
+          name: '',
+          gender: 'girl',
+          datetime: '',
+          weight: '',
+          height: '',
+          weather: '',
+          blood: '',
+          story: '',
+          photo: ''
+        },
+        careLogs: [],
+        pregnancyLogs: [],
+        growthLogs: [],
+        sitter: { emergency: '', routine: '' },
+        diaryEntries: []
       });
-
-      const isMetric = appState.units === 'metric';
-      document.getElementById('unit-toggle-btn').textContent = isMetric ? '📏 cm / kg / ml' : '📏 in / lbs / oz';
-      document.getElementById('care-amount-label').textContent = isMetric
-        ? (appState.lang === 'ja' ? '量・時間 (ml / 分)' : 'Volume / Duration (ml / min)')
-        : (appState.lang === 'ja' ? '量・時間 (oz / 分)' : 'Volume / Duration (oz / min)');
-      document.getElementById('preg-weight-label').textContent = isMetric
-        ? (appState.lang === 'ja' ? 'ママの体重 (kg)' : "Mom's Weight (kg)")
-        : (appState.lang === 'ja' ? 'ママの体重 (lbs)' : "Mom's Weight (lbs)");
-      document.getElementById('birth-weight-label').textContent = isMetric
-        ? (appState.lang === 'ja' ? '出生体重 (g / kg)' : 'Birth Weight (g / kg)')
-        : (appState.lang === 'ja' ? '出生体重 (lbs / oz)' : 'Birth Weight (lbs / oz)');
-      document.getElementById('birth-height-label').textContent = isMetric
-        ? (appState.lang === 'ja' ? '出生身長・手足 (cm)' : 'Birth Length & Foot (cm)')
-        : (appState.lang === 'ja' ? '出生身長・手足 (in)' : 'Birth Length & Foot (in)');
-
-      const isJa = appState.lang === 'ja';
-      const sitterEmEl = document.getElementById('sitter-emergency');
-      const sitterRtEl = document.getElementById('sitter-routine');
-      if (sitterEmEl) {
-        sitterEmEl.placeholder = isJa
-          ? 'ママ携帯: 090-XXXX-XXXX\nかかりつけ小児科: 〇〇こどもクリニック (03-XXXX-XXXX)'
-          : 'Mom Cell: (555) 123-4567\nPediatrician: Sunshine Kids Clinic (555) 987-6543';
-      }
-      if (sitterRtEl) {
-        sitterRtEl.placeholder = isJa
-          ? 'アレルギー: なし / 寝かしつけは背中トントンで落ち着きます 🧸'
-          : 'Allergies: None / Falls asleep easily with gentle back pats 🧸';
-      }
-
-      const backupTitleEl = document.getElementById('backup-modal-title');
-      const backupDescEl = document.getElementById('backup-modal-desc');
-      const backupBoxEl = document.getElementById('backup-json-box');
-      if (backupTitleEl) {
-        backupTitleEl.textContent = isJa
-          ? '💾 バックアップ＆機種変更'
-          : '💾 Backup & Device Transfer';
-      }
-      if (backupDescEl) {
-        backupDescEl.textContent = isJa
-          ? 'すべての記録・写真・ライセンス解除状態は端末内に安全に保存されています。機種変更時は下の「JSONファイルを保存」またはバックアップテキストをコピーして新しい端末で読み込んでください。'
-          : 'All records, photos, and your license unlock status are safely stored locally on this device. When switching phones, download the .json file or copy the backup text below and import it on your new device.';
-      }
-      if (backupBoxEl) {
-        backupBoxEl.placeholder = isJa
-          ? 'バックアップデータ (.json) がここに表示されます...'
-          : 'Your backup data (.json) will appear here...';
-      }
+      appState.activeChildId = newId;
+      saveState();
+      renderAll();
+      showToast(appState.lang === 'ja' ? `👶 Baby ${nextNum} のページを追加しました！` : `👶 Added page for Baby ${nextNum}!`);
     }
 
     function openDeleteChildModal() {
       if (appState.children.length <= 1) return;
       const child = getActiveChild();
-      const displayName = (child.birth && child.birth.name) ? child.birth.name : child.label;
+      const name = (child.birth && child.birth.name) || child.label;
       const isJa = appState.lang === 'ja';
       document.getElementById('delete-child-modal-title').textContent = isJa
-        ? '赤ちゃんページの削除確認'
-        : 'Delete Baby Page?';
+        ? `「${name}」のページを削除しますか？`
+        : `Delete "${name}" Page?`;
       document.getElementById('delete-child-modal-desc').textContent = isJa
-        ? `「${displayName}」のページとこのページの記録を削除しますか？（元に戻せません）`
-        : `Are you sure you want to delete "${displayName}" and its records? This cannot be undone.`;
-      document.getElementById('delete-child-cancel-btn').textContent = isJa ? 'キャンセル' : 'Cancel';
-      document.getElementById('delete-child-confirm-btn').textContent = isJa ? '削除する' : 'Delete';
-
+        ? 'この赤ちゃんのページに保存された記録は削除されます。よろしいですか？'
+        : 'All records saved under this baby page will be removed. Continue?';
       const modal = document.getElementById('delete-child-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-    }
-
-    function toggleLanguage() {
-      appState.lang = appState.lang === 'ja' ? 'en' : 'ja';
-      saveState();
-      renderAll();
-    }
-
-    function toggleUnits() {
-      appState.units = appState.units === 'metric' ? 'imperial' : 'metric';
-      saveState();
-      applyLanguageAndUnits();
-    }
-
-    function renderChildSelector() {
-      const sel = document.getElementById('child-selector');
-      if (sel) {
-        sel.innerHTML = appState.children.map(c => {
-          const gIcon = (c.birth && c.birth.gender === 'boy') ? '👦' : ((c.birth && c.birth.gender === 'girl') ? '👧' : '👶');
-          const displayName = (c.birth && c.birth.name) ? `${c.birth.name} ${gIcon}` : c.label;
-          return `<option value="${escapeHtml(c.id)}" ${c.id === appState.activeChildId ? 'selected' : ''}>${escapeHtml(displayName)}</option>`;
-        }).join('');
-      }
-      const delBtn = document.getElementById('delete-child-btn');
-      if (delBtn) {
-        delBtn.classList.toggle('hidden', appState.children.length <= 1);
-      }
     }
 
     function closeDeleteChildModal() {
@@ -1108,8 +845,9 @@
         closeDeleteChildModal();
         return;
       }
-      const targetId = appState.activeChildId;
-      appState.children = appState.children.filter(c => c.id !== targetId);
+      const deletedId = appState.activeChildId;
+      delete childTimers[deletedId];
+      appState.children = appState.children.filter(c => c.id !== deletedId);
       appState.activeChildId = appState.children[0].id;
       saveState();
       closeDeleteChildModal();
@@ -1117,53 +855,400 @@
       showToast(appState.lang === 'ja' ? '🗑️ 赤ちゃんページを削除しました' : '🗑️ Baby page deleted');
     }
 
-    function switchChild(childId) {
-      appState.activeChildId = childId;
+    // =========================================================================
+    // 3. BILINGUAL (JA/EN), UNITS, TABS, TOAST & RECORD DETAIL MODAL
+    // =========================================================================
+    const I18N_DICT = {
+      ja: {
+        badge: '100% Offline & Private · 日米デジタル母子手帳',
+        subtitle: '妊娠期から毎日の育児・小児科・思い出冊子までこれひとつ ✨',
+        saveBtn: '保存',
+        lastFeedLabel: '前回授乳:',
+        lastSleepLabel: '前回睡眠:',
+        backupRestoreLink: 'バックアップ / 機種変更',
+        tabDaily: '毎日の育児・タイマー',
+        tabPregnancy: '妊娠期の記録',
+        tabBirth: '誕生・名前の由来',
+        tabGrowth: '成長・離乳食・予防接種',
+        tabCare: 'シッター＆小児科レポート',
+        tabBooklet: '思い出日記＆PDF冊子',
+        liveTimerTitle: 'ワンタップ授乳・お昼寝タイマー',
+        startBtn: 'Start / 開始',
+        logTimerBtn: 'Save Log / 記録する',
+        quickCareTitle: '毎日のケア記録（授乳・ミルク・搾乳・おむつ・睡眠）',
+        careTypeLabel: 'カテゴリー / Category',
+        careTimeLabel: '時間 / Time',
+        stoolCheckLabel: 'うんちの色・体調サイン (任意)',
+        careNoteLabel: 'メモ / Notes 💕',
+        carePhotoLabel: '写真を追加 / Add Photo (任意 📸)',
+        addCareBtn: 'ケア記録を追加する / Add Care Record',
+        recentLogsTitle: '最近のケア履歴',
+        pregTitle: '妊娠期の記録・エコー写真・両親学級メモ',
+        pregWeekLabel: '妊娠週数・日付 / Week & Date',
+        classTitleLabel: '健診・両親学級タイトル / Checkup or Class',
+        pregPhotoLabel: 'エコー・マタニティ写真 / Bump or Echo Photo',
+        classNoteLabel: '先生からのアドバイス・メモ / Notes 💕',
+        addPregBtn: '妊娠記録を保存する / Save Pregnancy Log',
+        birthTitle: '誕生の記録・名前の由来・星座＆干支',
+        babyNameLabel: '赤ちゃんのお名前 / Baby\'s Name',
+        babyGenderLabel: '性別 (アプリ全体カラー連動) / Gender & Theme',
+        birthDateLabel: '生年月日・出生時刻 / Birth Date & Time',
+        birthWeatherLabel: '誕生日の天気・病院 / Weather & Hospital',
+        bloodZodiacLabel: '血液型 (Rh含む)・星座・干支 (自動計算)',
+        birthPhotoLabel: '誕生・命名書の写真 / Birth or Name Keepsake Photo 📸',
+        birthPhotoSavedTitle: '📸 誕生メモリアル写真（保存済み）',
+        tapFullPhotoHint: '🔍 タップして写真全体を見る',
+        nameOriginLabel: '名前の由来・出産ストーリー / Name Meaning & Birth Story 🎀',
+        saveBirthBtn: '誕生プロフィールを保存する / Save Birth Profile',
+        growthTitle: '発育測定・はじめて記念日・離乳食＆アレルゲン・予防接種',
+        growthCategoryLabel: '種類 / Type',
+        growthDateLabel: '日付 / Date',
+        growthDetailLabel: '内容・数値・反応メモ / Details',
+        addGrowthBtn: '記録を追加する / Save Entry',
+        handoverTitle: 'シッター引き継ぎシート＆小児科受診サマリー',
+        printSheetBtn: '印刷 / PDF保存',
+        saveSheetHtmlBtn: 'シート保存',
+        copySheetBtn: 'LINE用にコピー',
+        emergencyContactLabel: '緊急連絡先・かかりつけ小児科 / Emergency & Pediatrician',
+        sitterRoutineLabel: 'アレルギー・普段のルーティン注意点 / Allergies & Routine Notes',
+        diaryTitle: '育児日記・思い出フォトブック作成',
+        printBookletBtn: '思い出冊子をPDF保存 / 印刷',
+        diaryDateLabel: '日付 / Date',
+        diaryPhotoLabel: '思い出写真 / Memory Photo 📸',
+        diaryTitleInputLabel: 'タイトル / Title',
+        diaryTextLabel: 'メッセージ・日記 / Memory Note',
+        addDiaryBtn: '思い出ページを追加する / Add to Keepsake Book'
+      },
+      en: {
+        badge: '100% Offline & Private · Bilingual Digital Baby Book',
+        subtitle: 'From pregnancy & daily newborn care to sitter sheets & keepsake books ✨',
+        saveBtn: 'Save',
+        lastFeedLabel: 'Last Feed:',
+        lastSleepLabel: 'Last Sleep:',
+        backupRestoreLink: 'Backup / Restore',
+        tabDaily: 'Daily Care & Timer',
+        tabPregnancy: 'Pregnancy Log',
+        tabBirth: 'Birth & Name Story',
+        tabGrowth: 'Growth, Solids & Vaccines',
+        tabCare: 'Sitter & Doctor Sheet',
+        tabBooklet: 'Diary & Keepsake PDF',
+        liveTimerTitle: 'One-Tap Nursing & Nap Timer',
+        startBtn: 'Start',
+        logTimerBtn: 'Save to Log',
+        quickCareTitle: 'Daily Care Log (Feeding, Bottle, Pumping, Diaper & Sleep)',
+        careTypeLabel: 'Category',
+        careTimeLabel: 'Date & Time',
+        stoolCheckLabel: 'Stool Color / Health Sign (Optional)',
+        careNoteLabel: 'Notes 💕',
+        carePhotoLabel: 'Add Photo (Optional 📸)',
+        addCareBtn: 'Add Care Record',
+        recentLogsTitle: 'Recent Care Timeline',
+        pregTitle: 'Pregnancy Journey, Ultrasound Photos & Class Notes',
+        pregWeekLabel: 'Week & Date',
+        classTitleLabel: 'Checkup or Prenatal Class',
+        pregPhotoLabel: 'Bump or Ultrasound Photo',
+        classNoteLabel: 'Doctor Advice & Notes 💕',
+        addPregBtn: 'Save Pregnancy Log',
+        birthTitle: 'Birth Story, Name Meaning & Zodiac Signs',
+        babyNameLabel: 'Baby\'s Name',
+        babyGenderLabel: 'Gender (Syncs App Theme Color)',
+        birthDateLabel: 'Birth Date & Time',
+        birthWeatherLabel: 'Birth Weather & Hospital',
+        bloodZodiacLabel: 'Blood Type (with Rh), Western & Chinese Zodiac',
+        birthPhotoLabel: 'Birth or Name Keepsake Photo 📸',
+        birthPhotoSavedTitle: '📸 Birth Keepsake Photo (Saved)',
+        tapFullPhotoHint: '🔍 Tap to view full photo',
+        nameOriginLabel: 'Name Meaning & Birth Story 🎀',
+        saveBirthBtn: 'Save Birth Profile',
+        growthTitle: 'Growth Measurements, Milestones, First Foods & Vaccines',
+        growthCategoryLabel: 'Category',
+        growthDateLabel: 'Date',
+        growthDetailLabel: 'Details, Measurements & Reactions',
+        addGrowthBtn: 'Save Entry',
+        handoverTitle: 'Babysitter Handover Sheet & Pediatrician Summary',
+        printSheetBtn: 'Print / Save PDF',
+        saveSheetHtmlBtn: 'Save Sheet',
+        copySheetBtn: 'Copy Text',
+        emergencyContactLabel: 'Emergency Contacts & Pediatrician',
+        sitterRoutineLabel: 'Allergies & Daily Routine Instructions',
+        diaryTitle: 'Parenting Diary & Printable Memory Booklet',
+        printBookletBtn: 'Save Keepsake Booklet PDF / Print',
+        diaryDateLabel: 'Date',
+        diaryPhotoLabel: 'Memory Photo 📸',
+        diaryTitleInputLabel: 'Entry Title',
+        diaryTextLabel: 'Message & Memory Note',
+        addDiaryBtn: 'Add to Keepsake Book'
+      }
+    };
+
+    function applyLanguageAndUnits() {
+      const isJa = appState.lang === 'ja';
+      const dict = I18N_DICT[appState.lang] || I18N_DICT.ja;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      const langBtn = document.getElementById('lang-toggle-btn');
+      if (langBtn) langBtn.textContent = isJa ? '🌐 日本語 → EN' : '🌐 EN → 日本語';
+
+      const isMetric = appState.units === 'metric';
+      const unitBtn = document.getElementById('unit-toggle-btn');
+      if (unitBtn) unitBtn.textContent = isMetric ? '📏 cm / kg / ml' : '📏 in / lbs / oz';
+
+      const careAmtLbl = document.getElementById('care-amount-label');
+      if (careAmtLbl) {
+        careAmtLbl.textContent = isJa
+          ? (isMetric ? '量・時間 (ml / 分)' : '量・時間 (oz / 分)')
+          : (isMetric ? 'Volume / Duration (ml / min)' : 'Volume / Duration (oz / min)');
+      }
+
+      const pregWtLbl = document.getElementById('preg-weight-label');
+      if (pregWtLbl) {
+        pregWtLbl.textContent = isJa
+          ? (isMetric ? 'ママの体重 (kg)' : 'ママの体重 (lbs)')
+          : (isMetric ? 'Mom\'s Weight (kg)' : 'Mom\'s Weight (lbs)');
+      }
+
+      const birthWtLbl = document.getElementById('birth-weight-label');
+      if (birthWtLbl) {
+        birthWtLbl.textContent = isJa
+          ? (isMetric ? '出生体重 (g / kg)' : '出生体重 (lbs / oz)')
+          : (isMetric ? 'Birth Weight (g / kg)' : 'Birth Weight (lbs / oz)');
+      }
+
+      const birthHtLbl = document.getElementById('birth-height-label');
+      if (birthHtLbl) {
+        birthHtLbl.textContent = isJa
+          ? (isMetric ? '出生身長・手足のサイズ (cm)' : '出生身長・手足のサイズ (in)')
+          : (isMetric ? 'Birth Length, Hand & Foot Size (cm)' : 'Birth Length, Hand & Foot Size (in)');
+      }
+
+      // Update Sitter & Backup placeholders/descriptions for English vs Japanese
+      const emergBox = document.getElementById('sitter-emergency');
+      if (emergBox) {
+        emergBox.placeholder = isJa
+          ? 'ママ携帯: 090-XXXX-XXXX\nかかりつけ小児科: 〇〇こどもクリニック (03-XXXX-XXXX)'
+          : 'Mom Cell: (555) 123-4567\nPediatrician: Sunshine Kids Clinic (555) 987-6543';
+      }
+      const routineBox = document.getElementById('sitter-routine');
+      if (routineBox) {
+        routineBox.placeholder = isJa
+          ? 'アレルギー: なし / 寝かしつけは背中トントンで落ち着きます 🧸'
+          : 'Allergies: None / Settles best with gentle back pats before nap 🧸';
+      }
+
+      const backupDesc = document.getElementById('backup-modal-desc');
+      if (backupDesc) {
+        backupDesc.textContent = isJa
+          ? 'すべての記録・写真・ライセンス解除状態は端末内に安全に保存されています。機種変更時は下の「JSONファイルを保存」またはバックアップテキストをコピーして新しい端末で読み込んでください。'
+          : 'All your records, photos, and license unlock status are safely stored locally on this device. When switching phones, download the .json backup file or copy the backup text below and import it on your new device.';
+      }
+      const backupBox = document.getElementById('backup-json-box');
+      if (backupBox) {
+        backupBox.placeholder = isJa
+          ? 'バックアップデータ (.json) をここに貼り付けてください...'
+          : 'Paste your backup (.json) data here...';
+      }
+    }
+
+    function toggleLanguage() {
+      appState.lang = appState.lang === 'ja' ? 'en' : 'ja';
       saveState();
       renderAll();
     }
 
-    function promptAddChild() {
-      const newId = 'child_' + Date.now();
-      const idx = appState.children.length + 1;
-      appState.children.push({
-        id: newId,
-        label: `Baby ${idx} 👶`,
-        birth: { name: '', gender: 'girl', datetime: '', weight: '', height: '', weather: '', blood: '', story: '', photo: '' },
-        careLogs: [],
-        pregnancyLogs: [],
-        growthLogs: [],
-        diaryEntries: [],
-        sitter: { emergency: '', routine: '' }
-      });
-      appState.activeChildId = newId;
+    function toggleUnits() {
+      appState.units = appState.units === 'metric' ? 'imperial' : 'metric';
       saveState();
       renderAll();
-      showToast(`👶 Baby ${idx} のページを追加しました！`);
     }
 
     function switchTab(tabName) {
+      appState.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const targetPanel = document.getElementById(`panel-${tabName}`);
+      if (targetPanel) targetPanel.classList.remove('hidden');
+
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+        if (btn.getAttribute('data-tab') === tabName) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
       });
-      document.querySelectorAll('.tab-panel').forEach(panel => {
-        panel.classList.toggle('hidden', panel.id !== `panel-${tabName}`);
-      });
-      if (tabName === 'care') renderHandoverReport();
-      if (tabName === 'booklet') renderBooklet();
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('lnb-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3000);
+    }
+
+    function openRecordDetail(section, id) {
+      const child = getActiveChild();
+      const isJa = appState.lang === 'ja';
+      let badge = '';
+      let title = '';
+      let dateStr = '';
+      let photo = '';
+      let bodyHtml = '';
+
+      if (section === 'care') {
+        const item = child.careLogs.find(x => x.id === id);
+        if (!item) return;
+        badge = isJa ? '🍼 毎日のケア記録' : '🍼 Daily Care Record';
+        title = item.type;
+        dateStr = (item.time || '').replace('T', ' ');
+        photo = item.photo || '';
+        bodyHtml = `
+          ${item.amount ? `<div><strong>${isJa ? '量・時間:' : 'Amount / Duration:'}</strong> ${escapeHtml(item.amount)}</div>` : ''}
+          ${item.stool ? `<div><strong>${isJa ? '体調・うんちサイン:' : 'Stool / Health Sign:'}</strong> ${escapeHtml(item.stool)}</div>` : ''}
+          <div><strong>${isJa ? 'メモ:' : 'Notes:'}</strong><br>${escapeHtml(item.note || (isJa ? '（メモなし）' : '(No notes)'))}</div>
+        `;
+      } else if (section === 'pregnancy') {
+        const item = child.pregnancyLogs.find(x => x.id === id);
+        if (!item) return;
+        badge = isJa ? '🤰 妊娠期の記録' : '🤰 Pregnancy Record';
+        title = item.week;
+        dateStr = item.weight ? `${isJa ? 'ママの体重:' : 'Mom Weight:'} ${item.weight}` : '';
+        photo = item.photo || '';
+        bodyHtml = `
+          ${item.classTitle ? `<div><strong>${isJa ? '健診・両親学級:' : 'Checkup / Class:'}</strong> ${escapeHtml(item.classTitle)}</div>` : ''}
+          <div><strong>${isJa ? 'メモ:' : 'Notes:'}</strong><br>${escapeHtml(item.note || (isJa ? '（メモなし）' : '(No notes)'))}</div>
+        `;
+      } else if (section === 'birth') {
+        const b = child.birth || {};
+        badge = isJa ? '🕊️ 誕生・名前の由来' : '🕊️ Birth & Name Story';
+        title = b.name || child.label;
+        dateStr = (b.datetime || '').replace('T', ' ');
+        photo = b.photo || '';
+        bodyHtml = `
+          <div><strong>${isJa ? '出生体重 / 身長:' : 'Weight / Length:'}</strong> ${escapeHtml(b.weight || '--')} / ${escapeHtml(b.height || '--')}</div>
+          <div><strong>${isJa ? '血液型 / 星座・干支:' : 'Blood Type / Zodiac:'}</strong> ${escapeHtml(b.blood || '--')} · ${escapeHtml(getZodiacAndChinese(b.datetime))}</div>
+          ${b.weather ? `<div><strong>${isJa ? '天気・病院:' : 'Weather & Hospital:'}</strong> ${escapeHtml(b.weather)}</div>` : ''}
+          <div><strong>${isJa ? '名前の由来・ストーリー:' : 'Name Meaning & Birth Story:'}</strong><br>${escapeHtml(b.story || '--')}</div>
+        `;
+      } else if (section === 'growth') {
+        const item = child.growthLogs.find(x => x.id === id);
+        if (!item) return;
+        badge = isJa ? '🦒 成長・記念日・予防接種' : '🦒 Growth, Milestone & Vaccine';
+        title = item.type;
+        dateStr = item.date || '';
+        bodyHtml = `<div><strong>${isJa ? '詳細:' : 'Details:'}</strong><br>${escapeHtml(item.detail)}</div>`;
+      } else if (section === 'diary') {
+        const item = child.diaryEntries.find(x => x.id === id);
+        if (!item) return;
+        badge = isJa ? '📖 思い出日記' : '📖 Keepsake Diary';
+        title = item.heading;
+        dateStr = item.date || '';
+        photo = item.photo || '';
+        bodyHtml = `<div class="whitespace-pre-line">${escapeHtml(item.body)}</div>`;
+      }
+
+      document.getElementById('detail-modal-badge').textContent = badge;
+      document.getElementById('detail-modal-title').textContent = title;
+      document.getElementById('detail-modal-date').textContent = dateStr;
+
+      const photoWrap = document.getElementById('detail-modal-photo-wrap');
+      const photoEl = document.getElementById('detail-modal-photo');
+      if (photo) {
+        photoEl.src = photo;
+        photoWrap.classList.remove('hidden');
+      } else {
+        photoEl.src = '';
+        photoWrap.classList.add('hidden');
+      }
+
+      document.getElementById('detail-modal-body').innerHTML = bodyHtml;
+      const modal = document.getElementById('record-detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRecordDetailModal() {
+      const modal = document.getElementById('record-detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     // =========================================================================
-    // 4. LIVE NURSING / NAP STOPWATCH TIMER
+    // 4. LIVE NURSING / NAP STOPWATCH TIMER (PER-CHILD INDEPENDENT TIMERS)
     // =========================================================================
-    let timerInterval = null;
-    let timerSeconds = 0;
-    let timerRunning = false;
-    let timerMode = 'Nursing Left / 左授乳';
+    // Store independent timer state per childId: { [childId]: { seconds, running, mode, lastTick } }
+    const childTimers = {};
+    let masterTimerInterval = null;
+
+    function getChildTimer(childId) {
+      const id = childId || appState.activeChildId;
+      if (!childTimers[id]) {
+        childTimers[id] = {
+          seconds: 0,
+          running: false,
+          mode: 'Nursing Left / 左授乳',
+          lastTick: null
+        };
+      }
+      return childTimers[id];
+    }
+
+    function ensureMasterTimerLoop() {
+      if (masterTimerInterval) return;
+      masterTimerInterval = setInterval(() => {
+        const now = Date.now();
+        let anyRunning = false;
+        Object.keys(childTimers).forEach(cid => {
+          const t = childTimers[cid];
+          if (t && t.running) {
+            anyRunning = true;
+            if (t.lastTick) {
+              const elapsedSec = Math.floor((now - t.lastTick) / 1000);
+              if (elapsedSec >= 1) {
+                t.seconds += elapsedSec;
+                t.lastTick += elapsedSec * 1000;
+              }
+            } else {
+              t.lastTick = now;
+            }
+          }
+        });
+        if (!anyRunning) {
+          clearInterval(masterTimerInterval);
+          masterTimerInterval = null;
+        }
+        renderActiveTimerUI();
+      }, 500);
+    }
+
+    function renderActiveTimerUI() {
+      const t = getChildTimer(appState.activeChildId);
+      const modeEl = document.getElementById('timer-mode-label');
+      const dispEl = document.getElementById('timer-display');
+      const btnEl = document.getElementById('timer-start-btn');
+      if (modeEl) modeEl.textContent = t.mode;
+      if (dispEl) dispEl.textContent = formatDuration(t.seconds);
+      if (btnEl) {
+        if (t.running) {
+          btnEl.innerHTML = '⏸️ Pause / 一時停止';
+        } else if (t.seconds > 0) {
+          btnEl.innerHTML = '▶️ Start / 再開';
+        } else {
+          btnEl.innerHTML = '▶️ Start / 開始';
+        }
+      }
+    }
 
     function setTimerMode(mode) {
-      timerMode = mode;
-      document.getElementById('timer-mode-label').textContent = mode;
+      const t = getChildTimer(appState.activeChildId);
+      t.mode = mode;
+      renderActiveTimerUI();
     }
 
     function formatDuration(sec) {
@@ -1173,40 +1258,44 @@
     }
 
     function toggleTimer() {
-      const btn = document.getElementById('timer-start-btn');
-      if (timerRunning) {
-        clearInterval(timerInterval);
-        timerRunning = false;
-        btn.innerHTML = '▶️ Start / 再開';
+      const t = getChildTimer(appState.activeChildId);
+      if (t.running) {
+        if (t.lastTick) {
+          t.seconds += Math.floor((Date.now() - t.lastTick) / 1000);
+        }
+        t.running = false;
+        t.lastTick = null;
       } else {
-        timerRunning = true;
-        btn.innerHTML = '⏸️ Pause / 一時停止';
-        timerInterval = setInterval(() => {
-          timerSeconds++;
-          document.getElementById('timer-display').textContent = formatDuration(timerSeconds);
-        }, 1000);
+        t.running = true;
+        t.lastTick = Date.now();
+        ensureMasterTimerLoop();
       }
+      renderActiveTimerUI();
     }
 
     function resetTimer() {
-      clearInterval(timerInterval);
-      timerRunning = false;
-      timerSeconds = 0;
-      document.getElementById('timer-display').textContent = '00:00';
-      document.getElementById('timer-start-btn').innerHTML = '▶️ Start / 開始';
+      const t = getChildTimer(appState.activeChildId);
+      t.running = false;
+      t.seconds = 0;
+      t.lastTick = null;
+      renderActiveTimerUI();
     }
 
     function saveTimerToLog() {
-      const mins = Math.max(1, Math.round(timerSeconds / 60));
       const child = getActiveChild();
-      const isSleep = timerMode.includes('Nap') || timerMode.includes('睡眠');
+      const t = getChildTimer(child.id);
+      if (t.running && t.lastTick) {
+        t.seconds += Math.floor((Date.now() - t.lastTick) / 1000);
+      }
+      const mins = Math.max(1, Math.round(t.seconds / 60));
+      const isSleep = t.mode.includes('Nap') || t.mode.includes('睡眠');
       child.careLogs.unshift({
         id: Date.now(),
         type: isSleep ? 'Sleep / 睡眠' : 'Breastfeeding / 母乳',
         time: new Date().toISOString().slice(0, 16),
-        amount: `${mins} min (${formatDuration(timerSeconds)})`,
+        amount: `${mins} min (${formatDuration(t.seconds)})`,
         stool: '',
-        note: `⏱️ ${timerMode}`
+        note: `⏱️ ${t.mode}`
       });
       saveState();
       resetTimer();
@@ -1513,6 +1602,103 @@
       renderHandoverReport();
     }
 
+    function buildHandoverHtmlDocument() {
+      const child = getActiveChild();
+      const b = child.birth || {};
+      const isJa = appState.lang === 'ja';
+      const reportHtml = document.getElementById('generated-report-box').innerHTML;
+      const titleText = isJa
+        ? `${b.name || child.label} — シッター引き継ぎ＆小児科サマリー`
+        : `${b.name || child.label} — Babysitter Handover & Pediatrician Summary`;
+      return `<!DOCTYPE html>
+<html lang="${isJa ? 'ja' : 'en'}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escapeHtml(titleText)}</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; color: #3d2e33; background: #fffdf8; padding: 24px; line-height: 1.7; max-width: 720px; margin: 0 auto; }
+  .header { border-bottom: 2px solid #f2c97d; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
+  .badge { background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+  .box { background: #ffffff; border: 1.5px solid #fde68a; border-radius: 16px; padding: 18px; space-y: 12px; }
+  .box > div { margin-bottom: 12px; }
+  .print-btn { background: #d97706; color: #fff; border: none; padding: 10px 18px; border-radius: 999px; font-weight: 700; cursor: pointer; }
+  @media print { .print-btn { display: none; } body { background: #fff; padding: 0; } }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <span class="badge">🧸 Little Nest Book</span>
+      <h1 style="font-size:20px; margin:8px 0 2px;">${escapeHtml(titleText)}</h1>
+      <div style="font-size:12px; color:#78716c;">Generated: ${new Date().toLocaleString()}</div>
+    </div>
+    <button class="print-btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+  </div>
+  <div class="box">${reportHtml}</div>
+</body>
+</html>`;
+    }
+
+    function printCareHandoverSheet() {
+      saveSitterNotes();
+      const docHtml = buildHandoverHtmlDocument();
+      const popup = window.open('', '_blank', 'width=820,height=900');
+      if (popup && popup.document) {
+        popup.document.open();
+        popup.document.write(docHtml);
+        popup.document.close();
+        popup.focus();
+        setTimeout(() => {
+          try { popup.print(); } catch (e) {}
+        }, 350);
+        return;
+      }
+      // Fallback if popup is blocked (e.g. mobile in-app browser): print directly or download sheet
+      try {
+        window.print();
+        showToast(appState.lang === 'ja'
+          ? '🖨️ 印刷画面が開かない場合は「シート保存」または「LINE用にコピー」をお使いください'
+          : '🖨️ If print dialog is blocked by your browser, use "Save Sheet" or "Copy Text"');
+      } catch (e) {
+        downloadHandoverHtml();
+      }
+    }
+
+    function downloadHandoverHtml() {
+      saveSitterNotes();
+      const child = getActiveChild();
+      const nameSlug = ((child.birth && child.birth.name) || child.label || 'Baby').replace(/\s+/g, '_');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([buildHandoverHtmlDocument()], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Handover_${nameSlug}_${dateStr}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(appState.lang === 'ja'
+        ? '📄 引き継ぎシートを保存しました！開いてそのままPDF印刷できます'
+        : '📄 Handover sheet saved! Open the file anytime to print or save as PDF');
+    }
+
+    function copyHandoverText() {
+      saveSitterNotes();
+      const box = document.getElementById('generated-report-box');
+      const plainText = (box ? box.innerText : '').trim();
+      const tempArea = document.createElement('textarea');
+      tempArea.value = plainText;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempArea);
+      showToast(appState.lang === 'ja'
+        ? '📋 引き継ぎ内容をコピーしました！LINEやメールに貼り付けできます'
+        : '📋 Handover summary copied! Ready to paste into messages or email');
+    }
+
     function renderHandoverReport() {
       const child = getActiveChild();
       const isJa = appState.lang === 'ja';
@@ -1715,6 +1901,7 @@
     function renderAll() {
       renderChildSelector();
       applyLanguageAndUnits();
+      renderActiveTimerUI();
       renderCareLogs();
       renderPregnancyLogs();
       renderBirthProfile();
