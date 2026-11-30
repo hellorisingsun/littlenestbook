@@ -1,8 +1,469 @@
-<!-- ... existing code ... -->
-        classTitlePlaceholder: 'Class name (e.g., Newborn Care & Bathing 🛁)',
-        classNotePlaceholder: 'Notes from class with partner 💕...',
-<!-- ... existing code ... -->
-  <!-- Little Nest Book - Payhip Access Key Lock (Option B: Offline Format + Optional Prefix) -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Little Nest Book | 日米デジタル母子手帳＆育児記録アプリ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-grad-1: #FFF6F9;
+      --bg-grad-2: #F4F9FE;
+      --bg-grad-3: #FDF9F2;
+      --accent: #D65C7A;
+      --accent-soft: #FFEBF0;
+      --accent-border: #F3D5DF;
+      --text-main: #4A373D;
+      --text-sub: #846B73;
+    }
+    body {
+      font-family: 'M PLUS Rounded 1c', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(145deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 52%, var(--bg-grad-3) 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .font-serif-jp {
+      font-family: 'Shippori Mincho', serif;
+    }
+    /* 50% Opacity Nursery Wallpaper (Teddy Bears, Balloons, Clouds, Stars & Hearts) */
+    #nursery-bg-decor {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.50;
+      background-repeat: repeat;
+      background-size: 260px 260px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='none'%3E%3C!-- Cute Teddy Bear --%3E%3Ccircle cx='52' cy='46' r='11' fill='%23E7C49E'/%3E%3Ccircle cx='88' cy='46' r='11' fill='%23E7C49E'/%3E%3Ccircle cx='52' cy='46' r='6' fill='%23F7D6E0'/%3E%3Ccircle cx='88' cy='46' r='6' fill='%23F7D6E0'/%3E%3Ccircle cx='70' cy='68' r='24' fill='%23E7C49E'/%3E%3Cellipse cx='70' cy='74' rx='10' ry='7.5' fill='%23FFF8F2'/%3E%3Ccircle cx='62' cy='64' r='2.3' fill='%237A5638'/%3E%3Ccircle cx='78' cy='64' r='2.3' fill='%237A5638'/%3E%3Cellipse cx='70' cy='71' rx='3.2' ry='2.2' fill='%237A5638'/%3E%3Cpath d='M66 76 Q70 80 74 76' stroke='%237A5638' stroke-width='1.8' stroke-linecap='round'/%3E%3C!-- Pastel Pink Balloon --%3E%3Cellipse cx='195' cy='64' rx='19' ry='24' fill='%23FAD4DF' stroke='%23E89CB2' stroke-width='1.5'/%3E%3Cpolygon points='195,88 191,93 199,93' fill='%23E89CB2'/%3E%3Cpath d='M195 93 Q202 108 192 122' stroke='%23E89CB2' stroke-width='1.5' fill='none'/%3E%3C!-- Fluffy Cloud --%3E%3Cpath d='M42 182 H96 A13 13 0 0 0 94 156 A18 18 0 0 0 60 151 A14 14 0 0 0 42 182 Z' fill='%23E3F1FB'/%3E%3C!-- Sky Blue Balloon --%3E%3Cellipse cx='185' cy='182' rx='17' ry='22' fill='%23D6ECFA' stroke='%2388BBE0' stroke-width='1.5'/%3E%3Cpolygon points='185,204 181,209 189,209' fill='%2388BBE0'/%3E%3Cpath d='M185 209 Q178 224 188 238' stroke='%2388BBE0' stroke-width='1.5' fill='none'/%3E%3C!-- Twinkling Stars & Heart --%3E%3Cpolygon points='132,34 135,41 142,41 136,46 138,53 132,48 126,53 128,46 122,41 129,41' fill='%23F7D36A'/%3E%3Cpolygon points='124,142 126,147 132,147 127,151 129,156 124,153 119,156 121,151 116,147 122,147' fill='%23F7D36A'/%3E%3Cpath d='M125 224 C125 219 118 219 118 224 C118 229 125 234 125 234 C125 234 132 229 132 224 C132 219 125 219 125 224 Z' fill='%23F4B4C6'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid var(--accent-border);
+      box-shadow: 0 8px 24px rgba(214, 92, 122, 0.07);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(214, 92, 122, 0.28);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      #nursery-bg-decor { display: none !important; }
+      body { background: #ffffff !important; }
+      .glass-card { box-shadow: none !important; border: 1px solid #ddd !important; background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="pb-24">
+  <!-- 50% Opacity Nursery Wallpaper -->
+  <div id="nursery-bg-decor"></div>
+
+  <!-- Main App Wrapper -->
+  <div class="relative z-10 max-w-4xl mx-auto px-3 sm:px-6 pt-4">
+    <!-- Top Header Bar -->
+    <header class="glass-card rounded-3xl p-4 sm:p-5 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-pink-50 text-pink-700 border border-pink-200 mb-1">
+            🧸🎈 <span data-i18n="badge">100% Offline & Private · 日米デジタル母子手帳</span>
+          </div>
+          <h1 class="font-serif-jp text-xl sm:text-2xl font-bold text-[#4A373D] flex items-center gap-2">
+            <span>Little Nest Book</span>
+            <span class="text-sm font-normal text-pink-600">💕</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-[#846B73]" data-i18n="subtitle">
+            妊娠期から毎日の育児・小児科・思い出冊子までこれひとつ ✨
+          </p>
+        </div>
+
+        <!-- Quick Controls: Child Switcher, Lang, Units, Save/Backup -->
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <select id="child-selector" onchange="switchChild(this.value)" class="text-xs sm:text-sm font-bold bg-pink-50/90 border border-pink-200 rounded-full px-3 py-2 text-[#4A373D] focus:outline-none">
+          </select>
+          <button type="button" onclick="promptAddChild()" class="text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-full px-3 py-2 transition" title="Add sibling/twin">
+            ➕👶
+          </button>
+          <button type="button" id="lang-toggle-btn" onclick="toggleLanguage()" class="text-xs sm:text-sm font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-full px-3.5 py-2 transition">
+            🌐 EN / 日本語
+          </button>
+          <button type="button" id="unit-toggle-btn" onclick="toggleUnits()" class="text-xs sm:text-sm font-bold bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 rounded-full px-3.5 py-2 transition">
+            📏 cm / kg
+          </button>
+          <button type="button" onclick="confirmFullSaveAndDownload()" class="text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-white rounded-full px-3.5 py-2 shadow-sm transition">
+            💾 <span data-i18n="saveBtn">Save</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Last Feed / Last Sleep Live Summary Banner -->
+      <div class="mt-3 pt-3 border-t border-pink-100 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1 bg-pink-50 border border-pink-200 rounded-full px-3 py-1 font-bold text-pink-800">
+            🍼 <span data-i18n="lastFeedLabel">前回授乳:</span> <span id="banner-last-feed">--</span>
+          </span>
+          <span class="inline-flex items-center gap-1 bg-sky-50 border border-sky-200 rounded-full px-3 py-1 font-bold text-sky-800">
+            💤 <span data-i18n="lastSleepLabel">前回睡眠:</span> <span id="banner-last-sleep">--</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <button type="button" onclick="openBackupModal()" class="text-xs font-bold text-pink-700 underline hover:text-pink-900">
+            🔄 <span data-i18n="backupRestoreLink">Backup / Restore (機種変更)</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex overflow-x-auto gap-2 pb-2 mb-4 no-print" id="main-tabs">
+      <button type="button" onclick="switchTab('daily')" data-tab="daily" class="tab-btn active shrink-0 rounded-full px-4 py-2.5 text-xs sm:text-sm font-bold bg-white/90 border border-pink-200 transition">
+        🍼 <span data-i18n="tabDaily">毎日の育児・タイマー</span>
+      </button>
+      <button type="button" onclick="switchTab('pregnancy')" data-tab="pregnancy" class="tab-btn shrink-0 rounded-full px-4 py-2.5 text-xs sm:text-sm font-bold bg-white/90 border border-pink-200 transition">
+        🤰 <span data-i18n="tabPregnancy">妊娠期の記録</span>
+      </button>
+      <button type="button" onclick="switchTab('birth')" data-tab="birth" class="tab-btn shrink-0 rounded-full px-4 py-2.5 text-xs sm:text-sm font-bold bg-white/90 border border-pink-200 transition">
+        🕊️ <span data-i18n="tabBirth">誕生・名前の由来</span>
+      </button>
+      <button type="button" onclick="switchTab('growth')" data-tab="growth" class="tab-btn shrink-0 rounded-full px-4 py-2.5 text-xs sm:text-sm font-bold bg-white/90 border border-pink-200 transition">
+        🦒 <span data-i18n="tabGrowth">成長・離乳食・予防接種</span>
+      </button>
+      <button type="button" onclick="switchTab('care')" data-tab="care" class="tab-btn shrink-0 rounded-full px-4 py-2.5 text-xs sm:text-sm font-bold bg-white/90 border border-pink-200 transition">
+        🩺 <span data-i18n="tabCare">シッター＆小児科レポート</span>
+      </button>
+      <button type="button" onclick="switchTab('booklet')" data-tab="booklet" class="tab-btn shrink-0 rounded-full px-4 py-2.5 text-xs sm:text-sm font-bold bg-white/90 border border-pink-200 transition">
+        📖 <span data-i18n="tabBooklet">思い出日記＆PDF冊子</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: DAILY CARE & LIVE TIMER -->
+    <section id="panel-daily" class="tab-panel space-y-4">
+      <!-- Live Nursing / Nap Timer -->
+      <div class="glass-card rounded-3xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-base sm:text-lg font-extrabold text-pink-700 flex items-center gap-2">
+            ⏱️ <span data-i18n="liveTimerTitle">ワンタップ授乳・お昼寝タイマー</span>
+          </h2>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="setTimerMode('Nursing Left / 左授乳')" class="timer-mode-btn text-xs font-bold px-3 py-1.5 rounded-full bg-pink-100 text-pink-800 border border-pink-200">🤱 左 / L</button>
+            <button type="button" onclick="setTimerMode('Nursing Right / 右授乳')" class="timer-mode-btn text-xs font-bold px-3 py-1.5 rounded-full bg-pink-100 text-pink-800 border border-pink-200">🤱 右 / R</button>
+            <button type="button" onclick="setTimerMode('Nap & Sleep / お昼寝')" class="timer-mode-btn text-xs font-bold px-3 py-1.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">💤 睡眠 / Nap</button>
+          </div>
+        </div>
+        <div class="bg-pink-50/70 border border-pink-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div id="timer-mode-label" class="text-xs font-bold text-pink-700">🤱 左 / L</div>
+            <div id="timer-display" class="text-3xl sm:text-4xl font-extrabold tracking-wider text-[#4A373D] mt-0.5">00:00</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="timer-start-btn" onclick="toggleTimer()" class="rounded-full px-5 py-2.5 text-sm font-bold bg-pink-600 hover:bg-pink-700 text-white shadow">
+              ▶️ <span data-i18n="startBtn">Start / 開始</span>
+            </button>
+            <button type="button" onclick="saveTimerToLog()" class="rounded-full px-5 py-2.5 text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow">
+              ✅ <span data-i18n="logTimerBtn">Save Log / 記録する</span>
+            </button>
+            <button type="button" onclick="resetTimer()" class="rounded-full px-4 py-2.5 text-sm font-bold bg-white border border-pink-200 text-gray-600">
+              ↺
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Care Log Form -->
+      <div class="glass-card rounded-3xl p-5">
+        <h2 class="text-base sm:text-lg font-extrabold text-pink-700 mb-3 flex items-center gap-2">
+          🧸 <span data-i18n="quickCareTitle">毎日のケア記録（授乳・ミルク・搾乳・おむつ・睡眠）</span>
+        </h2>
+        <form id="care-form" onsubmit="addCareLog(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="careTypeLabel">カテゴリー / Category</label>
+            <select id="care-type" class="w-full rounded-2xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm">
+              <option value="Breastfeeding / 母乳">🤱 母乳 / Breastfeeding</option>
+              <option value="Bottle / ミルク">🍼 ミルク / Bottle</option>
+              <option value="Pumping / 搾乳">🧴 搾乳 / Pumping</option>
+              <option value="Sleep / 睡眠">💤 睡眠・お昼寝 / Sleep</option>
+              <option value="Diaper Pee / おしっこ">💧 おしっこ / Pee</option>
+              <option value="Diaper Poop / うんち">💩 うんち / Poop</option>
+              <option value="Tummy Time / うつ伏せ練習">🧸 タミータイム / Tummy Time</option>
+              <option value="Bath & Temp / お風呂・体温">🛁 お風呂・体温 / Bath & Temp</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="careTimeLabel">時間 / Time</label>
+            <input type="datetime-local" id="care-time" class="w-full rounded-2xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm" required />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" id="care-amount-label">量・時間 (ml / 分)</label>
+            <input type="text" id="care-amount" placeholder="e.g., 120ml / 15min / 36.8°C" class="w-full rounded-2xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="stoolCheckLabel">うんちの色・体調サイン (任意)</label>
+            <select id="care-stool" class="w-full rounded-2xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm">
+              <option value="">-- 選択なし / None --</option>
+              <option value="Normal Yellow/Brown (正常・黄〜茶)">💛 正常（黄・緑・茶 / Normal #4-#7）</option>
+              <option value="Pale/Whitish Warning (白っぽい便・要注意)">⚠️ 白っぽい・クリーム色（要小児科相談 / Pale #1-#3）</option>
+              <option value="Soft/Watery (ゆるめ・水様)">💧 ゆるめ・下痢気味 / Soft or Watery</option>
+              <option value="Spit-up / Rash (吐き戻し・発疹あり)">🩺 吐き戻し・発疹メモあり / Spit-up or Rash</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold mb-1" data-i18n="careNoteLabel">メモ / Notes 💕</label>
+            <input type="text" id="care-note" placeholder="よく飲んでぐっすり寝ました 🌈 / Fed well and napped peacefully" class="w-full rounded-2xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="w-full rounded-full py-3 font-bold text-sm bg-pink-600 hover:bg-pink-700 text-white shadow transition">
+              💖 <span data-i18n="addCareBtn">ケア記録を追加する / Add Care Record</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Daily Care Timeline List -->
+      <div class="glass-card rounded-3xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-extrabold text-[#4A373D]">📋 <span data-i18n="recentLogsTitle">最近のケア履歴</span></h3>
+          <span id="care-count-badge" class="text-xs font-bold bg-pink-100 text-pink-800 px-3 py-1 rounded-full">0</span>
+        </div>
+        <div id="care-list" class="space-y-2.5 text-sm"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PREGNANCY & BUMP JOURNEY -->
+    <section id="panel-pregnancy" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5">
+        <h2 class="text-base sm:text-lg font-extrabold text-pink-700 mb-3">
+          🤰 <span data-i18n="pregTitle">妊娠期の記録・エコー写真・両親学級メモ</span>
+        </h2>
+        <form onsubmit="addPregnancyLog(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="pregWeekLabel">妊娠週数・日付 / Week & Date</label>
+            <input type="text" id="preg-week" placeholder="e.g., 24w3d (2026-05-10)" class="w-full rounded-2xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm" required />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" id="preg-weight-label">ママの体重 (kg)</label>
+            <input type="text" id="preg-weight" placeholder="e.g., 54.5" class="w-full rounded-2xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="classTitleLabel">健診・両親学級タイトル / Checkup or Class</label>
+            <input type="text" id="preg-class-title" placeholder="Class name (e.g., Newborn Care & Bathing 🛁)" class="w-full rounded-2xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="pregPhotoLabel">エコー・マタニティ写真 / Bump or Echo Photo</label>
+            <input type="file" id="preg-photo" accept="image/*" class="w-full text-xs bg-white border border-pink-200 rounded-2xl p-2" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold mb-1" data-i18n="classNoteLabel">先生からのアドバイス・メモ / Notes 💕</label>
+            <textarea id="preg-note" rows="2" placeholder="Notes from class with partner 💕..." class="w-full rounded-2xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="w-full rounded-full py-3 font-bold text-sm bg-pink-600 hover:bg-pink-700 text-white shadow">
+              🌸 <span data-i18n="addPregBtn">妊娠記録を保存する / Save Pregnancy Log</span>
+            </button>
+          </div>
+        </form>
+      </div>
+      <div id="preg-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 3: BIRTH STORY & ROOTS -->
+    <section id="panel-birth" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5">
+        <h2 class="text-base sm:text-lg font-extrabold text-pink-700 mb-3">
+          🕊️ <span data-i18n="birthTitle">誕生の記録・名前の由来・星座＆干支</span>
+        </h2>
+        <form onsubmit="saveBirthProfile(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="babyNameLabel">赤ちゃんのお名前 / Baby's Name</label>
+            <input type="text" id="birth-name" placeholder="e.g., Hana / 陽菜" class="w-full rounded-2xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="birthDateLabel">生年月日・出生時刻 / Birth Date & Time</label>
+            <input type="datetime-local" id="birth-datetime" onchange="updateZodiacPreview()" class="w-full rounded-2xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" id="birth-weight-label">出生体重 (g / kg)</label>
+            <input type="text" id="birth-weight" placeholder="e.g., 3120g / 6 lbs 14 oz" class="w-full rounded-2xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" id="birth-height-label">出生身長・手足のサイズ (cm / in)</label>
+            <input type="text" id="birth-height" placeholder="e.g., 49.5cm · Foot 7.5cm" class="w-full rounded-2xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="birthWeatherLabel">誕生日の天気・病院 / Weather & Hospital</label>
+            <input type="text" id="birth-weather" placeholder="晴れ ☀️ · Sakura Maternity Clinic" class="w-full rounded-2xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="bloodZodiacLabel">血液型・星座・干支 (自動計算)</label>
+            <div class="flex gap-2">
+              <input type="text" id="birth-blood" placeholder="A / O / B / AB" class="w-1/3 rounded-2xl border border-pink-200 bg-white px-3 py-2.5 text-sm" />
+              <div id="zodiac-display" class="w-2/3 rounded-2xl border border-amber-200 bg-amber-50/80 px-3 py-2.5 text-xs font-bold text-amber-900 flex items-center">
+                ✨ 生年月日から自動表示
+              </div>
+            </div>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold mb-1" data-i18n="nameOriginLabel">名前の由来・出産ストーリー / Name Meaning & Birth Story 🎀</label>
+            <textarea id="birth-story" rows="3" placeholder="名前の込められた想いや、生まれた瞬間の感動を記録しましょう 💕..." class="w-full rounded-2xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="w-full rounded-full py-3 font-bold text-sm bg-pink-600 hover:bg-pink-700 text-white shadow">
+              🎀 <span data-i18n="saveBirthBtn">誕生プロフィールを保存する / Save Birth Profile</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 4: GROWTH, FIRST FOODS & VACCINES -->
+    <section id="panel-growth" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5">
+        <h2 class="text-base sm:text-lg font-extrabold text-sky-700 mb-3">
+          🦒 <span data-i18n="growthTitle">発育測定・はじめて記念日・離乳食＆アレルゲン・予防接種</span>
+        </h2>
+        <form onsubmit="addGrowthLog(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="growthCategoryLabel">種類 / Type</label>
+            <select id="growth-type" class="w-full rounded-2xl border border-sky-200 bg-white px-3.5 py-2.5 text-sm">
+              <option value="Growth / 身長・体重測定">📏 身長・体重測定 / Growth Check</option>
+              <option value="Milestone / はじめて記念日">🌈 はじめて記念日・乳歯 / First Milestone</option>
+              <option value="First Food / 離乳食・アレルゲン">🍓 離乳食・アレルゲン反応 / First Food</option>
+              <option value="Vaccine / 予防接種">💉 予防接種 / Vaccination</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="growthDateLabel">日付 / Date</label>
+            <input type="date" id="growth-date" class="w-full rounded-2xl border border-sky-200 bg-white px-3.5 py-2.5 text-sm" required />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold mb-1" data-i18n="growthDetailLabel">内容・数値・反応メモ / Details</label>
+            <input type="text" id="growth-detail" placeholder="e.g., 65.2cm / 7.4kg · 卵黄耳かき1さじ（湿疹なし）· BCG接種" class="w-full rounded-2xl border border-sky-200 bg-white px-3.5 py-2.5 text-sm" required />
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="w-full rounded-full py-3 font-bold text-sm bg-sky-600 hover:bg-sky-700 text-white shadow">
+              ✨ <span data-i18n="addGrowthBtn">記録を追加する / Save Entry</span>
+            </button>
+          </div>
+        </form>
+      </div>
+      <div id="growth-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- TAB 5: BABYSITTER HANDOVER & PEDIATRICIAN REPORT -->
+    <section id="panel-care" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-base sm:text-lg font-extrabold text-amber-800">
+            🩺 <span data-i18n="handoverTitle">シッター引き継ぎシート＆小児科受診サマリー</span>
+          </h2>
+          <button type="button" onclick="window.print()" class="no-print rounded-full px-4 py-2 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow">
+            🖨️ <span data-i18n="printSheetBtn">印刷 / PDF保存</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="emergencyContactLabel">緊急連絡先・かかりつけ小児科 / Emergency & Pediatrician</label>
+            <textarea id="sitter-emergency" rows="3" onchange="saveSitterNotes()" placeholder="ママ携帯: 090-XXXX-XXXX&#10;かかりつけ小児科: 〇〇こどもクリニック (03-XXXX-XXXX)" class="w-full rounded-2xl border border-amber-200 bg-white px-3.5 py-2 text-sm"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="sitterRoutineLabel">アレルギー・普段のルーティン注意点 / Allergies & Routine Notes</label>
+            <textarea id="sitter-routine" rows="3" onchange="saveSitterNotes()" placeholder="アレルギー: なし / 寝かしつけは背中トントンで落ち着きます 🧸" class="w-full rounded-2xl border border-amber-200 bg-white px-3.5 py-2 text-sm"></textarea>
+          </div>
+        </div>
+
+        <div id="generated-report-box" class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm space-y-2">
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: KEEPSAKE MEMORY DIARY & PRINTABLE BOOKLET -->
+    <section id="panel-booklet" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-base sm:text-lg font-extrabold text-pink-700">
+            📖 <span data-i18n="diaryTitle">育児日記・思い出フォトブック作成</span>
+          </h2>
+          <button type="button" onclick="window.print()" class="rounded-full px-4 py-2 text-xs font-bold bg-pink-600 hover:bg-pink-700 text-white shadow">
+            🖨️ <span data-i18n="printBookletBtn">思い出冊子をPDF保存 / 印刷</span>
+          </button>
+        </div>
+        <form onsubmit="addDiaryEntry(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="diaryDateLabel">日付 / Date</label>
+            <input type="date" id="diary-date" class="w-full rounded-2xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm" required />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="diaryPhotoLabel">思い出写真 / Memory Photo 📸</label>
+            <input type="file" id="diary-photo" accept="image/*" class="w-full text-xs bg-white border border-pink-200 rounded-2xl p-2" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold mb-1" data-i18n="diaryTitleInputLabel">タイトル / Title</label>
+            <input type="text" id="diary-heading" placeholder="はじめて声を出して笑った日 💕 / First Big Giggle!" class="w-full rounded-2xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm" required />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold mb-1" data-i18n="diaryTextLabel">メッセージ・日記 / Memory Note</label>
+            <textarea id="diary-body" rows="3" placeholder="パパとあやしていたら声を出して笑ってくれました！ずっと忘れたくない瞬間 ✨" class="w-full rounded-2xl border border-pink-200 bg-white px-3.5 py-2.5 text-sm" required></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="w-full rounded-full py-3 font-bold text-sm bg-pink-600 hover:bg-pink-700 text-white shadow">
+              💌 <span data-i18n="addDiaryBtn">思い出ページを追加する / Add to Keepsake Book</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Bound-Style Keepsake Booklet Preview -->
+      <div class="glass-card rounded-3xl p-6">
+        <div class="text-center border-b-2 border-dashed border-pink-200 pb-4 mb-5">
+          <div class="text-xs font-bold text-pink-600">🧸 LITTLE NEST BOOK KEEPSAKE EDITION 🎈</div>
+          <h3 id="booklet-cover-title" class="font-serif-jp text-2xl font-bold mt-1">Our Precious Baby Memories</h3>
+          <p id="booklet-cover-sub" class="text-xs text-[#846B73] mt-1"></p>
+        </div>
+        <div id="booklet-entries" class="space-y-4"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="lnb-toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#4A373D] text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-full shadow-lg"></div>
+
+  <!-- Backup & Restore Modal (Includes Copy Fallback so Saving Never Fails) -->
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-white border-2 border-pink-200 rounded-3xl max-w-lg w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-pink-700">💾 Backup & Device Transfer / バックアップ＆機種変更</h3>
+        <button type="button" onclick="closeBackupModal()" class="text-gray-500 hover:text-gray-800 font-bold text-lg">✕</button>
+      </div>
+      <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+        すべての記録・写真・ライセンス解除状態は端末内に安全に保存されています。機種変更時は下の「JSONファイルを保存」またはバックアップテキストをコピーして新しい端末で読み込んでください。
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="confirmFullSaveAndDownload()" class="flex-1 rounded-full py-2.5 px-4 text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white">
+          ⬇️ Download .json File
+        </button>
+        <button type="button" onclick="copyBackupText()" class="flex-1 rounded-full py-2.5 px-4 text-xs sm:text-sm font-bold bg-pink-100 hover:bg-pink-200 text-pink-800">
+          📋 Copy Backup Text
+        </button>
+      </div>
+      <textarea id="backup-json-box" rows="5" class="w-full rounded-2xl border border-pink-200 p-3 text-xs font-mono bg-pink-50/40" placeholder="バックアップデータ (.json) がここに表示されます..."></textarea>
+      <div class="border-t border-pink-100 pt-3 flex flex-wrap items-center justify-between gap-2">
+        <label class="cursor-pointer rounded-full py-2 px-4 text-xs font-bold bg-sky-100 hover:bg-sky-200 text-sky-900">
+          📂 Import .json File
+          <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupFile(this)" />
+        </label>
+        <button type="button" onclick="importBackupFromText()" class="rounded-full py-2 px-4 text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white">
+          🔄 Restore from Text
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Little Nest Book - Payhip Access Key Lock (Accepts All Real Payhip License Keys) -->
   <div id="lnb-key-gate" style="display:none; position:fixed; inset:0; z-index:99999; background:linear-gradient(160deg, rgba(255,246,249,0.97), rgba(247,244,255,0.97)); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:20px;">
     <div style="max-width:440px; width:100%; background:#ffffff; border:2px solid #f4cddb; border-radius:24px; padding:28px 22px; box-shadow:0 14px 34px rgba(190,110,140,0.16); text-align:center; font-family:inherit;">
       <div style="font-size:34px; margin-bottom:6px;">🧸🔑🎈</div>
@@ -10,7 +471,7 @@
         Access Key Required / アクセスキーの入力
       </h2>
       <p style="margin:0 0 16px; color:#785865; font-size:13.5px; line-height:1.55;">
-        Enter the unique access key from your Payhip delivery page or receipt to unlock <strong>Little Nest Book</strong>.<br>
+        Enter the unique license key from your Payhip delivery page or receipt to unlock <strong>Little Nest Book</strong>.<br>
         Payhipの購入完了画面または案内メールに記載されたアクセスキーを入力してください。
       </p>
 
@@ -20,7 +481,7 @@
         placeholder="XXXX-XXXX-XXXX-XXXX"
         autocomplete="off"
         spellcheck="false"
-        style="width:100%; box-sizing:border-box; padding:12px 14px; border:2px solid #f0c2d3; border-radius:14px; font-size:16px; text-align:center; letter-spacing:1.5px; text-transform:uppercase; color:#4a2b38; margin-bottom:12px;"
+        style="width:100%; box-sizing:border-box; padding:12px 14px; border:2px solid #f0c2d3; border-radius:14px; font-size:16px; text-align:center; letter-spacing:1.2px; color:#4a2b38; margin-bottom:12px;"
       />
 
       <button
@@ -43,91 +504,862 @@
   </div>
 
   <script>
-  (function() {
+    // =========================================================================
+    // 1. STATE & STORAGE MANAGEMENT
+    // =========================================================================
+    const APP_STORAGE_KEY = 'little_nest_book_data_v2';
     const LNB_KEY_STORAGE = 'lnb_payhip_license_v1';
-    // Optional: Set a custom prefix if you configured one in Payhip (e.g., 'LNB-'), or leave '' for standard Payhip keys.
-    const LNB_REQUIRED_PREFIX = '';
 
-    function normalizeLicenseKey(val) {
-      return String(val || '').trim().toUpperCase();
-    }
-
-    function isValidPayhipKeyFormat(key) {
-      if (!key || key.length < 8 || key.length > 64) return false;
-      if (LNB_REQUIRED_PREFIX) {
-        const prefix = LNB_REQUIRED_PREFIX.toUpperCase();
-        if (!key.startsWith(prefix)) return false;
-      }
-      const isHyphenFormat = /^[A-Z0-9]{2,12}(-[A-Z0-9]{2,12}){1,7}$/.test(key);
-      const isPlainCode = /^[A-Z0-9]{10,40}$/.test(key);
-      if (!isHyphenFormat && !isPlainCode) return false;
-
-      const blocked = ['TEST', 'DEMO', 'SAMPLE', 'FREE', 'ADMIN', 'PASSWORD', '1234', 'ABCDEF'];
-      return !blocked.some(word => key.includes(word));
-    }
-
-    function showGate(show) {
-      const gate = document.getElementById('lnb-key-gate');
-      if (!gate) return;
-      gate.style.display = show ? 'flex' : 'none';
-    }
-
-    window.lnbUnlockWithKey = function() {
-      const input = document.getElementById('lnb-key-input');
-      const errEl = document.getElementById('lnb-key-error');
-      const raw = normalizeLicenseKey(input ? input.value : '');
-
-      if (!raw) {
-        errEl.textContent = 'Please enter your access key. / アクセスキーを入力してください。';
-        errEl.style.display = 'block';
-        return;
-      }
-
-      if (!isValidPayhipKeyFormat(raw)) {
-        errEl.textContent = 'Invalid key format. Please check your Payhip key and try again. / キーの形式が正しくありません。Payhipのキーをご確認ください。';
-        errEl.style.display = 'block';
-        return;
-      }
-
-      errEl.style.display = 'none';
-      try {
-        localStorage.setItem(LNB_KEY_STORAGE, JSON.stringify({
-          key: raw,
-          unlockedAt: new Date().toISOString()
-        }));
-      } catch (e) {}
-
-      showGate(false);
-    };
-
-    window.lnbGetSavedLicenseKey = function() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(LNB_KEY_STORAGE) || 'null');
-        return parsed && parsed.key ? parsed.key : null;
-      } catch (e) {
-        return null;
-      }
-    };
-
-    window.addEventListener('DOMContentLoaded', function() {
-      const savedKey = window.lnbGetSavedLicenseKey();
-      if (savedKey && isValidPayhipKeyFormat(savedKey)) {
-        showGate(false);
-      } else {
-        showGate(true);
-      }
-
-      const input = document.getElementById('lnb-key-input');
-      if (input) {
-        input.addEventListener('keydown', function(e) {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            window.lnbUnlockWithKey();
+    let appState = {
+      lang: 'ja',
+      units: 'metric', // 'metric' | 'imperial'
+      activeChildId: 'child_1',
+      children: [
+        {
+          id: 'child_1',
+          label: 'Baby 1 👶',
+          birth: {
+            name: '',
+            datetime: '',
+            weight: '',
+            height: '',
+            weather: '',
+            blood: '',
+            story: ''
+          },
+          careLogs: [],
+          pregnancyLogs: [],
+          growthLogs: [],
+          diaryEntries: [],
+          sitter: {
+            emergency: '',
+            routine: ''
           }
-        });
+        }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(APP_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.children) && parsed.children.length > 0) {
+            appState = Object.assign(appState, parsed);
+          }
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
       }
-    });
-  })();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('⚠️ 端末の保存容量がいっぱいです。不要な写真を減らすかJSON保存してください。');
+      }
+    }
+
+    function getActiveChild() {
+      let child = appState.children.find(c => c.id === appState.activeChildId);
+      if (!child) {
+        child = appState.children[0];
+        appState.activeChildId = child.id;
+      }
+      return child;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('lnb-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    // =========================================================================
+    // 2. BILINGUAL (JA / EN) & UNIT TOGGLES
+    // =========================================================================
+    const I18N = {
+      ja: {
+        badge: '100% オフライン＆プライベート · 日米デジタル母子手帳',
+        subtitle: '妊娠期から毎日の育児・小児科・思い出冊子までこれひとつ ✨',
+        saveBtn: '保存',
+        lastFeedLabel: '前回授乳:',
+        lastSleepLabel: '前回睡眠:',
+        backupRestoreLink: 'バックアップ / 機種変更',
+        tabDaily: '毎日の育児・タイマー',
+        tabPregnancy: '妊娠期の記録',
+        tabBirth: '誕生・名前の由来',
+        tabGrowth: '成長・離乳食・予防接種',
+        tabCare: 'シッター＆小児科レポート',
+        tabBooklet: '思い出日記＆PDF冊子',
+        liveTimerTitle: 'ワンタップ授乳・お昼寝タイマー',
+        startBtn: '開始',
+        pauseBtn: '一時停止',
+        logTimerBtn: 'タイマーを記録',
+        quickCareTitle: '毎日のケア記録（授乳・ミルク・搾乳・おむつ・睡眠）',
+        careTypeLabel: 'カテゴリー',
+        careTimeLabel: '日時',
+        stoolCheckLabel: 'うんちの色・体調サイン (任意)',
+        careNoteLabel: 'メモ 💕',
+        addCareBtn: 'ケア記録を追加する 💖',
+        recentLogsTitle: '最近のケア履歴',
+        pregTitle: '妊娠期の記録・エコー写真・両親学級メモ',
+        pregWeekLabel: '妊娠週数・日付',
+        classTitleLabel: '健診・両親学級タイトル',
+        pregPhotoLabel: 'エコー・マタニティ写真',
+        classNoteLabel: '先生からのアドバイス・メモ 💕',
+        addPregBtn: '妊娠記録を保存する 🌸',
+        birthTitle: '誕生の記録・名前の由来・星座＆干支',
+        babyNameLabel: '赤ちゃんのお名前',
+        birthDateLabel: '生年月日・出生時刻',
+        birthWeatherLabel: '誕生日の天気・産院',
+        bloodZodiacLabel: '血液型・星座・干支 (自動計算)',
+        nameOriginLabel: '名前の由来・出産ストーリー 🎀',
+        saveBirthBtn: '誕生プロフィールを保存する 🎀',
+        growthTitle: '発育測定・はじめて記念日・離乳食＆アレルゲン・予防接種',
+        growthCategoryLabel: '種類',
+        growthDateLabel: '日付',
+        growthDetailLabel: '内容・数値・反応メモ',
+        addGrowthBtn: '記録を追加する ✨',
+        handoverTitle: 'シッター引き継ぎシート＆小児科受診サマリー',
+        printSheetBtn: '印刷 / PDF保存',
+        emergencyContactLabel: '緊急連絡先・かかりつけ小児科',
+        sitterRoutineLabel: 'アレルギー・普段のルーティン注意点',
+        diaryTitle: '育児日記・思い出フォトブック作成',
+        printBookletBtn: '思い出冊子をPDF保存 / 印刷',
+        diaryDateLabel: '日付',
+        diaryPhotoLabel: '思い出写真 📸',
+        diaryTitleInputLabel: 'タイトル',
+        diaryTextLabel: 'メッセージ・日記',
+        addDiaryBtn: '思い出ページを追加する 💌'
+      },
+      en: {
+        badge: '100% Offline & Private · Bilingual Digital Baby Book',
+        subtitle: 'From pregnancy & daily feeds to pediatrician notes & keepsake books ✨',
+        saveBtn: 'Save',
+        lastFeedLabel: 'Last Feed:',
+        lastSleepLabel: 'Last Sleep:',
+        backupRestoreLink: 'Backup / Device Transfer',
+        tabDaily: 'Daily Care & Timer',
+        tabPregnancy: 'Pregnancy Log',
+        tabBirth: 'Birth & Name Story',
+        tabGrowth: 'Growth, Solids & Vaccines',
+        tabCare: 'Sitter & Doctor Report',
+        tabBooklet: 'Diary & Keepsake PDF',
+        liveTimerTitle: 'One-Tap Nursing & Nap Timer',
+        startBtn: 'Start',
+        pauseBtn: 'Pause',
+        logTimerBtn: 'Save Timer Log',
+        quickCareTitle: 'Daily Care Log (Nursing, Bottle, Pumping, Diaper & Sleep)',
+        careTypeLabel: 'Category',
+        careTimeLabel: 'Date & Time',
+        stoolCheckLabel: 'Stool Color & Symptom Check (Optional)',
+        careNoteLabel: 'Notes 💕',
+        addCareBtn: 'Add Care Record 💖',
+        recentLogsTitle: 'Recent Care Timeline',
+        pregTitle: 'Pregnancy Journey, Ultrasound Photos & Prenatal Class Notes',
+        pregWeekLabel: 'Pregnancy Week & Date',
+        classTitleLabel: 'Checkup or Prenatal Class Name',
+        pregPhotoLabel: 'Bump or Ultrasound Photo',
+        classNoteLabel: 'Notes from Class / Doctor 💕',
+        addPregBtn: 'Save Pregnancy Log 🌸',
+        birthTitle: 'Birth Story, Name Origin, Zodiac & Horoscope',
+        babyNameLabel: "Baby's Name",
+        birthDateLabel: 'Birth Date & Time',
+        birthWeatherLabel: 'Birth Weather & Hospital',
+        bloodZodiacLabel: 'Blood Type, Zodiac & Chinese Zodiac (Auto)',
+        nameOriginLabel: 'Name Meaning & Birth Story 🎀',
+        saveBirthBtn: 'Save Birth Profile 🎀',
+        growthTitle: 'Growth Checks, Milestones, First Foods & Vaccinations',
+        growthCategoryLabel: 'Entry Type',
+        growthDateLabel: 'Date',
+        growthDetailLabel: 'Measurements, Foods, Reactions or Notes',
+        addGrowthBtn: 'Save Entry ✨',
+        handoverTitle: 'Babysitter Handover Sheet & Pediatrician Visit Summary',
+        printSheetBtn: 'Print / Save PDF',
+        emergencyContactLabel: 'Emergency Contacts & Pediatrician Info',
+        sitterRoutineLabel: 'Allergies & Daily Routine Instructions',
+        diaryTitle: 'Parenting Diary & Keepsake Photo Booklet',
+        printBookletBtn: 'Print / Save Booklet PDF',
+        diaryDateLabel: 'Date',
+        diaryPhotoLabel: 'Memory Photo 📸',
+        diaryTitleInputLabel: 'Memory Title',
+        diaryTextLabel: 'Journal Entry / Message',
+        addDiaryBtn: 'Add to Keepsake Book 💌'
+      }
+    };
+
+    function applyLanguageAndUnits() {
+      const dict = I18N[appState.lang] || I18N.ja;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      const isMetric = appState.units === 'metric';
+      document.getElementById('unit-toggle-btn').textContent = isMetric ? '📏 cm / kg / ml' : '📏 in / lbs / oz';
+      document.getElementById('care-amount-label').textContent = isMetric
+        ? (appState.lang === 'ja' ? '量・時間 (ml / 分)' : 'Volume / Duration (ml / min)')
+        : (appState.lang === 'ja' ? '量・時間 (oz / 分)' : 'Volume / Duration (oz / min)');
+      document.getElementById('preg-weight-label').textContent = isMetric
+        ? (appState.lang === 'ja' ? 'ママの体重 (kg)' : "Mom's Weight (kg)")
+        : (appState.lang === 'ja' ? 'ママの体重 (lbs)' : "Mom's Weight (lbs)");
+      document.getElementById('birth-weight-label').textContent = isMetric
+        ? (appState.lang === 'ja' ? '出生体重 (g / kg)' : 'Birth Weight (g / kg)')
+        : (appState.lang === 'ja' ? '出生体重 (lbs / oz)' : 'Birth Weight (lbs / oz)');
+      document.getElementById('birth-height-label').textContent = isMetric
+        ? (appState.lang === 'ja' ? '出生身長・手足 (cm)' : 'Birth Length & Foot (cm)')
+        : (appState.lang === 'ja' ? '出生身長・手足 (in)' : 'Birth Length & Foot (in)');
+    }
+
+    function toggleLanguage() {
+      appState.lang = appState.lang === 'ja' ? 'en' : 'ja';
+      saveState();
+      applyLanguageAndUnits();
+      renderAll();
+    }
+
+    function toggleUnits() {
+      appState.units = appState.units === 'metric' ? 'imperial' : 'metric';
+      saveState();
+      applyLanguageAndUnits();
+    }
+
+    // =========================================================================
+    // 3. MULTI-CHILD SWITCHER & NAVIGATION
+    // =========================================================================
+    function renderChildSelector() {
+      const sel = document.getElementById('child-selector');
+      sel.innerHTML = appState.children.map(c => {
+        const displayName = (c.birth && c.birth.name) ? `${c.birth.name} 👶` : c.label;
+        return `<option value="${c.id}" ${c.id === appState.activeChildId ? 'selected' : ''}>${displayName}</option>`;
+      }).join('');
+    }
+
+    function switchChild(childId) {
+      appState.activeChildId = childId;
+      saveState();
+      renderAll();
+    }
+
+    function promptAddChild() {
+      const newId = 'child_' + Date.now();
+      const idx = appState.children.length + 1;
+      appState.children.push({
+        id: newId,
+        label: `Baby ${idx} 👶`,
+        birth: { name: '', datetime: '', weight: '', height: '', weather: '', blood: '', story: '' },
+        careLogs: [],
+        pregnancyLogs: [],
+        growthLogs: [],
+        diaryEntries: [],
+        sitter: { emergency: '', routine: '' }
+      });
+      appState.activeChildId = newId;
+      saveState();
+      renderAll();
+      showToast(`👶 Baby ${idx} のページを追加しました！`);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `panel-${tabName}`);
+      });
+      if (tabName === 'care') renderHandoverReport();
+      if (tabName === 'booklet') renderBooklet();
+    }
+
+    // =========================================================================
+    // 4. LIVE NURSING / NAP STOPWATCH TIMER
+    // =========================================================================
+    let timerInterval = null;
+    let timerSeconds = 0;
+    let timerRunning = false;
+    let timerMode = 'Nursing Left / 左授乳';
+
+    function setTimerMode(mode) {
+      timerMode = mode;
+      document.getElementById('timer-mode-label').textContent = mode;
+    }
+
+    function formatDuration(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timer-start-btn');
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        btn.innerHTML = '▶️ Start / 再開';
+      } else {
+        timerRunning = true;
+        btn.innerHTML = '⏸️ Pause / 一時停止';
+        timerInterval = setInterval(() => {
+          timerSeconds++;
+          document.getElementById('timer-display').textContent = formatDuration(timerSeconds);
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerSeconds = 0;
+      document.getElementById('timer-display').textContent = '00:00';
+      document.getElementById('timer-start-btn').innerHTML = '▶️ Start / 開始';
+    }
+
+    function saveTimerToLog() {
+      const mins = Math.max(1, Math.round(timerSeconds / 60));
+      const child = getActiveChild();
+      const isSleep = timerMode.includes('Nap') || timerMode.includes('睡眠');
+      child.careLogs.unshift({
+        id: Date.now(),
+        type: isSleep ? 'Sleep / 睡眠' : 'Breastfeeding / 母乳',
+        time: new Date().toISOString().slice(0, 16),
+        amount: `${mins} min (${formatDuration(timerSeconds)})`,
+        stool: '',
+        note: `⏱️ ${timerMode}`
+      });
+      saveState();
+      resetTimer();
+      renderCareLogs();
+      showToast(`✅ ${mins}分間の記録を保存しました！`);
+    }
+
+    // =========================================================================
+    // 5. DAILY CARE LOGS & LAST FEED/SLEEP BANNER
+    // =========================================================================
+    function addCareLog(e) {
+      e.preventDefault();
+      const child = getActiveChild();
+      child.careLogs.unshift({
+        id: Date.now(),
+        type: document.getElementById('care-type').value,
+        time: document.getElementById('care-time').value,
+        amount: document.getElementById('care-amount').value.trim(),
+        stool: document.getElementById('care-stool').value,
+        note: document.getElementById('care-note').value.trim()
+      });
+      saveState();
+      document.getElementById('care-amount').value = '';
+      document.getElementById('care-stool').value = '';
+      document.getElementById('care-note').value = '';
+      renderCareLogs();
+      showToast('💖 ケア記録を保存しました！');
+    }
+
+    function deleteCareLog(id) {
+      const child = getActiveChild();
+      child.careLogs = child.careLogs.filter(item => item.id !== id);
+      saveState();
+      renderCareLogs();
+    }
+
+    function timeAgoText(isoStr) {
+      if (!isoStr) return '--';
+      const diffMs = Date.now() - new Date(isoStr).getTime();
+      if (isNaN(diffMs) || diffMs < 0) return isoStr.replace('T', ' ');
+      const mins = Math.floor(diffMs / 60000);
+      const hrs = Math.floor(mins / 60);
+      const remMins = mins % 60;
+      if (hrs > 24) return `${Math.floor(hrs / 24)}d ${hrs % 24}h ago`;
+      if (hrs > 0) return `${hrs}h ${remMins}m ago`;
+      return `${mins}m ago`;
+    }
+
+    function renderCareLogs() {
+      const child = getActiveChild();
+      const list = document.getElementById('care-list');
+      document.getElementById('care-count-badge').textContent = child.careLogs.length;
+
+      const lastFeed = child.careLogs.find(l => l.type.includes('Breastfeeding') || l.type.includes('Bottle'));
+      const lastSleep = child.careLogs.find(l => l.type.includes('Sleep'));
+      document.getElementById('banner-last-feed').textContent = lastFeed ? `${timeAgoText(lastFeed.time)} ${lastFeed.amount ? '(' + lastFeed.amount + ')' : ''}` : '--';
+      document.getElementById('banner-last-sleep').textContent = lastSleep ? `${timeAgoText(lastSleep.time)} ${lastSleep.amount ? '(' + lastSleep.amount + ')' : ''}` : '--';
+
+      if (child.careLogs.length === 0) {
+        list.innerHTML = `<p class="text-xs text-gray-500 text-center py-4">まだ記録がありません。上のフォームから最初のケアを記録しましょう 🧸💕</p>`;
+        return;
+      }
+
+      list.innerHTML = child.careLogs.map(item => `
+        <div class="bg-white/95 border border-pink-100 rounded-2xl p-3.5 flex items-start justify-between gap-2">
+          <div>
+            <div class="font-bold text-pink-800 text-xs sm:text-sm">
+              ${escapeHtml(item.type)}
+              ${item.amount ? `<span class="ml-1.5 bg-pink-50 border border-pink-200 px-2 py-0.5 rounded-full text-xs">${escapeHtml(item.amount)}</span>` : ''}
+            </div>
+            <div class="text-xs text-gray-500 mt-0.5">${escapeHtml((item.time || '').replace('T', ' '))}</div>
+            ${item.stool ? `<div class="text-xs font-bold text-amber-700 mt-1">${escapeHtml(item.stool)}</div>` : ''}
+            ${item.note ? `<div class="text-xs text-gray-700 mt-1">${escapeHtml(item.note)}</div>` : ''}
+          </div>
+          <button type="button" onclick="deleteCareLog(${item.id})" class="no-print text-xs text-gray-400 hover:text-red-500 px-2 py-1">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 6. PREGNANCY, BIRTH PROFILE, GROWTH & DIARY
+    // =========================================================================
+    function readImageCompressed(fileInput, callback) {
+      const file = fileInput && fileInput.files && fileInput.files[0];
+      if (!file) {
+        callback('');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 720;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addPregnancyLog(e) {
+      e.preventDefault();
+      const photoInput = document.getElementById('preg-photo');
+      readImageCompressed(photoInput, (photoData) => {
+        const child = getActiveChild();
+        child.pregnancyLogs.unshift({
+          id: Date.now(),
+          week: document.getElementById('preg-week').value.trim(),
+          weight: document.getElementById('preg-weight').value.trim(),
+          classTitle: document.getElementById('preg-class-title').value.trim(),
+          note: document.getElementById('preg-note').value.trim(),
+          photo: photoData
+        });
+        saveState();
+        document.getElementById('preg-week').value = '';
+        document.getElementById('preg-weight').value = '';
+        document.getElementById('preg-class-title').value = '';
+        document.getElementById('preg-note').value = '';
+        photoInput.value = '';
+        renderPregnancyLogs();
+        showToast('🤰 妊娠期の記録を保存しました！');
+      });
+    }
+
+    function renderPregnancyLogs() {
+      const child = getActiveChild();
+      const container = document.getElementById('preg-list');
+      if (child.pregnancyLogs.length === 0) {
+        container.innerHTML = `<div class="sm:col-span-2 text-center text-xs text-gray-500 py-4">まだ妊娠記録がありません 🌸</div>`;
+        return;
+      }
+      container.innerHTML = child.pregnancyLogs.map(p => `
+        <div class="glass-card rounded-3xl p-4 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-extrabold text-pink-700 text-sm">🤰 ${escapeHtml(p.week)}</span>
+            <span class="text-xs font-bold text-gray-500">${p.weight ? escapeHtml(p.weight) : ''}</span>
+          </div>
+          ${p.classTitle ? `<div class="text-xs font-bold bg-pink-50 text-pink-800 px-3 py-1 rounded-full inline-block">🛁 ${escapeHtml(p.classTitle)}</div>` : ''}
+          ${p.photo ? `<img src="${p.photo}" alt="Ultrasound or bump" class="w-full h-44 object-cover rounded-2xl border border-pink-100" />` : ''}
+          ${p.note ? `<p class="text-xs text-gray-700 leading-relaxed">${escapeHtml(p.note)}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function getZodiacAndChinese(datetimeStr) {
+      if (!datetimeStr) return '✨ 生年月日から自動表示';
+      const d = new Date(datetimeStr);
+      if (isNaN(d.getTime())) return '✨ 生年月日から自動表示';
+      const m = d.getMonth() + 1;
+      const day = d.getDate();
+      const year = d.getFullYear();
+
+      const signs = [
+        [1, 20, '♑ 山羊座 / Capricorn'], [2, 19, '♒ 水瓶座 / Aquarius'], [3, 20, '♓ 魚座 / Pisces'],
+        [4, 20, '♈ 牡羊座 / Aries'], [5, 21, '♉ 牡牛座 / Taurus'], [6, 21, '♊ 双子座 / Gemini'],
+        [7, 22, '♋ 蟹座 / Cancer'], [8, 23, '♌ 獅子座 / Leo'], [9, 23, '♍ 乙女座 / Virgo'],
+        [10, 23, '♎ 天秤座 / Libra'], [11, 22, '♏ 蠍座 / Scorpio'], [12, 22, '♐ 射手座 / Sagittarius'],
+        [12, 31, '♑ 山羊座 / Capricorn']
+      ];
+      let western = signs[0][2];
+      for (const [sm, sd, label] of signs) {
+        if (m < sm || (m === sm && day <= sd)) {
+          western = label;
+          break;
+        }
+      }
+      const animals = ['申 (Monkey)', '酉 (Rooster)', '戌 (Dog)', '亥 (Pig)', '子 (Rat)', '丑 (Ox)', '寅 (Tiger)', '卯 (Rabbit)', '辰 (Dragon)', '巳 (Snake)', '午 (Horse)', '未 (Goat)'];
+      const chinese = animals[year % 12];
+      return `${western} · ${chinese}`;
+    }
+
+    function updateZodiacPreview() {
+      const val = document.getElementById('birth-datetime').value;
+      document.getElementById('zodiac-display').textContent = getZodiacAndChinese(val);
+    }
+
+    function saveBirthProfile(e) {
+      e.preventDefault();
+      const child = getActiveChild();
+      child.birth = {
+        name: document.getElementById('birth-name').value.trim(),
+        datetime: document.getElementById('birth-datetime').value,
+        weight: document.getElementById('birth-weight').value.trim(),
+        height: document.getElementById('birth-height').value.trim(),
+        weather: document.getElementById('birth-weather').value.trim(),
+        blood: document.getElementById('birth-blood').value.trim(),
+        story: document.getElementById('birth-story').value.trim()
+      };
+      saveState();
+      renderChildSelector();
+      showToast('🎀 誕生プロフィールを保存しました！');
+    }
+
+    function renderBirthProfile() {
+      const b = getActiveChild().birth || {};
+      document.getElementById('birth-name').value = b.name || '';
+      document.getElementById('birth-datetime').value = b.datetime || '';
+      document.getElementById('birth-weight').value = b.weight || '';
+      document.getElementById('birth-height').value = b.height || '';
+      document.getElementById('birth-weather').value = b.weather || '';
+      document.getElementById('birth-blood').value = b.blood || '';
+      document.getElementById('birth-story').value = b.story || '';
+      updateZodiacPreview();
+    }
+
+    function addGrowthLog(e) {
+      e.preventDefault();
+      const child = getActiveChild();
+      child.growthLogs.unshift({
+        id: Date.now(),
+        type: document.getElementById('growth-type').value,
+        date: document.getElementById('growth-date').value,
+        detail: document.getElementById('growth-detail').value.trim()
+      });
+      saveState();
+      document.getElementById('growth-detail').value = '';
+      renderGrowthLogs();
+      showToast('🦒 成長・医療メモを保存しました！');
+    }
+
+    function renderGrowthLogs() {
+      const child = getActiveChild();
+      const container = document.getElementById('growth-list');
+      if (child.growthLogs.length === 0) {
+        container.innerHTML = `<p class="text-xs text-gray-500 text-center py-4">まだ発育・記念日・予防接種の記録がありません ✨</p>`;
+        return;
+      }
+      container.innerHTML = child.growthLogs.map(g => `
+        <div class="glass-card rounded-2xl p-3.5 flex justify-between items-center gap-2">
+          <div>
+            <div class="text-xs font-extrabold text-sky-800">${escapeHtml(g.type)} <span class="text-gray-500 font-normal ml-1">${escapeHtml(g.date)}</span></div>
+            <div class="text-sm text-gray-800 mt-0.5">${escapeHtml(g.detail)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveSitterNotes() {
+      const child = getActiveChild();
+      child.sitter = {
+        emergency: document.getElementById('sitter-emergency').value,
+        routine: document.getElementById('sitter-routine').value
+      };
+      saveState();
+      renderHandoverReport();
+    }
+
+    function renderHandoverReport() {
+      const child = getActiveChild();
+      document.getElementById('sitter-emergency').value = (child.sitter && child.sitter.emergency) || '';
+      document.getElementById('sitter-routine').value = (child.sitter && child.sitter.routine) || '';
+
+      const b = child.birth || {};
+      const recentCares = child.careLogs.slice(0, 6).map(c =>
+        `• ${(c.time || '').replace('T', ' ')} — ${c.type} ${c.amount ? '(' + c.amount + ')' : ''} ${c.stool ? '[' + c.stool + ']' : ''}`
+      ).join('<br>') || '• 記録なし / No recent care logs';
+
+      const recentMedical = child.growthLogs.slice(0, 5).map(g =>
+        `• ${g.date} — ${g.type}: ${g.detail}`
+      ).join('<br>') || '• 記録なし / No growth or vaccine records yet';
+
+      document.getElementById('generated-report-box').innerHTML = `
+        <div class="font-extrabold text-amber-900 text-sm">👶 ${escapeHtml(b.name || child.label)} (${escapeHtml(b.datetime ? b.datetime.split('T')[0] : 'DOB未入力')} · 血液型: ${escapeHtml(b.blood || '--')})</div>
+        <div><strong>📞 緊急連絡先・小児科:</strong><br>${escapeHtml((child.sitter && child.sitter.emergency) || '未入力').replace(/\n/g, '<br>')}</div>
+        <div><strong>🧸 アレルギー・ケア注意点:</strong><br>${escapeHtml((child.sitter && child.sitter.routine) || '未入力').replace(/\n/g, '<br>')}</div>
+        <div><strong>🍼 直近の授乳・睡眠・おむつ履歴:</strong><br>${recentCares}</div>
+        <div><strong>💉 直近の発育・離乳食・予防接種:</strong><br>${recentMedical}</div>
+      `;
+    }
+
+    function addDiaryEntry(e) {
+      e.preventDefault();
+      const photoInput = document.getElementById('diary-photo');
+      readImageCompressed(photoInput, (photoData) => {
+        const child = getActiveChild();
+        child.diaryEntries.unshift({
+          id: Date.now(),
+          date: document.getElementById('diary-date').value,
+          heading: document.getElementById('diary-heading').value.trim(),
+          body: document.getElementById('diary-body').value.trim(),
+          photo: photoData
+        });
+        saveState();
+        document.getElementById('diary-heading').value = '';
+        document.getElementById('diary-body').value = '';
+        photoInput.value = '';
+        renderBooklet();
+        showToast('📖 思い出冊子にページを追加しました！');
+      });
+    }
+
+    function renderBooklet() {
+      const child = getActiveChild();
+      const b = child.birth || {};
+      document.getElementById('booklet-cover-title').textContent = b.name
+        ? `${b.name} — Little Nest Keepsake Book`
+        : `${child.label} — Little Nest Keepsake Book`;
+      document.getElementById('booklet-cover-sub').textContent = b.datetime
+        ? `Born: ${b.datetime.replace('T', ' ')} · ${getZodiacAndChinese(b.datetime)}`
+        : '妊娠期から成長の軌跡をまとめたプライベート思い出冊子 💕';
+
+      const container = document.getElementById('booklet-entries');
+      if (child.diaryEntries.length === 0) {
+        container.innerHTML = `<p class="text-xs text-gray-500 text-center py-6">まだ思い出ページがありません。上のフォームから写真やメッセージを登録すると、そのまま印刷できる思い出冊子になります 🎀</p>`;
+        return;
+      }
+      container.innerHTML = child.diaryEntries.map(d => `
+        <article class="bg-pink-50/50 border border-pink-200 rounded-2xl p-4 space-y-2">
+          <div class="flex justify-between items-center">
+            <h4 class="font-serif-jp font-bold text-base text-[#4A373D]">🌸 ${escapeHtml(d.heading)}</h4>
+            <span class="text-xs font-bold text-pink-700">${escapeHtml(d.date)}</span>
+          </div>
+          ${d.photo ? `<img src="${d.photo}" alt="Memory" class="w-full max-h-72 object-cover rounded-2xl border border-pink-100" />` : ''}
+          <p class="text-xs sm:text-sm text-gray-700 leading-relaxed whitespace-pre-line">${escapeHtml(d.body)}</p>
+        </article>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 7. SAFE JSON BACKUP & RESTORE (WITH CLIPBOARD MODAL FALLBACK)
+    // =========================================================================
+    function buildFullBackupPayload() {
+      return JSON.stringify({
+        app: 'LittleNestBook',
+        exportedAt: new Date().toISOString(),
+        license: localStorage.getItem(LNB_KEY_STORAGE) || null,
+        data: appState
+      }, null, 2);
+    }
+
+    function openBackupModal() {
+      document.getElementById('backup-json-box').value = buildFullBackupPayload();
+      const modal = document.getElementById('backup-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBackupModal() {
+      const modal = document.getElementById('backup-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmFullSaveAndDownload() {
+      saveState();
+      const jsonStr = buildFullBackupPayload();
+      document.getElementById('backup-json-box').value = jsonStr;
+      try {
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateStr = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `LittleNestBook_Backup_${dateStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('💾 データを保存＆バックアップファイルを出力しました！');
+      } catch (err) {
+        openBackupModal();
+        showToast('📋 バックアップ画面からデータをコピーして保存できます！');
+      }
+    }
+
+    function copyBackupText() {
+      const box = document.getElementById('backup-json-box');
+      box.select();
+      document.execCommand('copy');
+      showToast('📋 バックアップデータをクリップボードにコピーしました！');
+    }
+
+    function applyRestoredJson(rawText) {
+      const parsed = JSON.parse(rawText);
+      const nextData = parsed && parsed.data ? parsed.data : parsed;
+      if (!nextData || !Array.isArray(nextData.children)) {
+        throw new Error('Invalid backup format');
+      }
+      appState = nextData;
+      if (parsed && parsed.license) {
+        localStorage.setItem(LNB_KEY_STORAGE, parsed.license);
+      }
+      saveState();
+      renderAll();
+      closeBackupModal();
+      showToast('🎉 バックアップからデータを復元しました！');
+    }
+
+    function importBackupFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          applyRestoredJson(e.target.result);
+        } catch (err) {
+          showToast('⚠️ 無効なバックアップファイルです。');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function importBackupFromText() {
+      try {
+        applyRestoredJson(document.getElementById('backup-json-box').value);
+      } catch (err) {
+        showToast('⚠️ JSON形式が正しくありません。');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      renderChildSelector();
+      applyLanguageAndUnits();
+      renderCareLogs();
+      renderPregnancyLogs();
+      renderBirthProfile();
+      renderGrowthLogs();
+      renderHandoverReport();
+      renderBooklet();
+    }
+
+    // =========================================================================
+    // 8. PAYHIP ACCESS KEY GATE (FIXED: ACCEPTS ALL REAL PAYHIP KEYS)
+    // =========================================================================
+    (function() {
+      const LNB_REQUIRED_PREFIX = '';
+
+      function normalizeLicenseKey(val) {
+        // Strip whitespace and invisible zero-width characters from copy-paste
+        return String(val || '').replace(/[\s\u200B-\u200D\uFEFF]/g, '').toUpperCase();
+      }
+
+      function isValidPayhipKeyFormat(key) {
+        if (!key || key.length < 6 || key.length > 80) return false;
+        if (LNB_REQUIRED_PREFIX && !key.startsWith(LNB_REQUIRED_PREFIX.toUpperCase())) {
+          return false;
+        }
+        // Accept any Payhip license key format (alphanumeric with hyphens/underscores)
+        return /^[A-Z0-9_-]{6,80}$/.test(key);
+      }
+
+      function showGate(show) {
+        const gate = document.getElementById('lnb-key-gate');
+        if (!gate) return;
+        gate.style.display = show ? 'flex' : 'none';
+      }
+
+      window.lnbUnlockWithKey = function() {
+        const input = document.getElementById('lnb-key-input');
+        const errEl = document.getElementById('lnb-key-error');
+        const raw = normalizeLicenseKey(input ? input.value : '');
+
+        if (!raw) {
+          errEl.textContent = 'Please enter your access key. / アクセスキーを入力してください。';
+          errEl.style.display = 'block';
+          return;
+        }
+
+        if (!isValidPayhipKeyFormat(raw)) {
+          errEl.textContent = 'Please enter the valid license key from Payhip (at least 6 letters/numbers). / Payhipのアクセスキー（半角英数字6文字以上）を入力してください。';
+          errEl.style.display = 'block';
+          return;
+        }
+
+        errEl.style.display = 'none';
+        try {
+          localStorage.setItem(LNB_KEY_STORAGE, JSON.stringify({
+            key: raw,
+            unlockedAt: new Date().toISOString()
+          }));
+        } catch (e) {}
+
+        showGate(false);
+        showToast('✨ Little Nest Book を解除しました！');
+      };
+
+      window.lnbGetSavedLicenseKey = function() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(LNB_KEY_STORAGE) || 'null');
+          return parsed && parsed.key ? parsed.key : null;
+        } catch (e) {
+          return null;
+        }
+      };
+
+      window.addEventListener('DOMContentLoaded', function() {
+        loadState();
+        const nowLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+        const careTimeEl = document.getElementById('care-time');
+        if (careTimeEl) careTimeEl.value = nowLocal;
+        const todayStr = nowLocal.slice(0, 10);
+        const growthDateEl = document.getElementById('growth-date');
+        if (growthDateEl) growthDateEl.value = todayStr;
+        const diaryDateEl = document.getElementById('diary-date');
+        if (diaryDateEl) diaryDateEl.value = todayStr;
+
+        renderAll();
+
+        const savedKey = window.lnbGetSavedLicenseKey();
+        if (savedKey && isValidPayhipKeyFormat(savedKey)) {
+          showGate(false);
+        } else {
+          showGate(true);
+        }
+
+        const input = document.getElementById('lnb-key-input');
+        if (input) {
+          input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              window.lnbUnlockWithKey();
+            }
+          });
+        }
+      });
+    })();
   </script>
 </body>
 </html>
